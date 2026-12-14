@@ -1,0 +1,8 @@
+{
+  "license": "CC BY-SA 3.0",
+  "attribution": "StatCounter GlobalStats (gs.statcounter.com), snapshot values as republished with attribution, October 2026. This file is share-alike; the rest of the repo is MIT.",
+  "period": "2026-10",
+  "devicePageViewShareGlobal": { "phone": 0.6005, "desktop": 0.3835, "tablet": 0.016 },
+  "browserPageViewShareGlobal": { "Chrome": 0.6881, "Safari": 0.166, "Edge": 0.0533, "Firefox": 0.0256, "Samsung Internet": 0.0205, "Other": 0.0465 },
+  "note": "Page-view shares, not user shares. Monthly values swing with sample composition; treat as market aggregate, not ground truth for any single site."
+}

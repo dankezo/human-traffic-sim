@@ -1,0 +1,157 @@
+{
+  "note": "Derived aggregate statistics only. Raw datasets are not bundled; reproduce with scripts/calibrate-otto.mjs after downloading from the official sources. See docs/CALIBRATION.md.",
+  "otto": {
+    "source": "OTTO recsys dataset, CC BY 4.0, anonymized real e-commerce sessions (clicks/carts/orders). Head-of-file samples via public mirror; visit = events split at 1800s gap.",
+    "trainHead": {
+      "sessions": 112405,
+      "visits": 1189476,
+      "eventsPerVisitMean": 4.96,
+      "eventsPerVisitMedian": 2,
+      "eventsPerVisitP90": 12,
+      "singleEventShare": 0.39,
+      "visitDurationMedianSec": 47.3,
+      "visitDurationMeanSec": 347.1,
+      "cartVisitShare": 0.16,
+      "orderVisitShare": 0.047,
+      "gapMedianSec": 36.3
+    },
+    "testHeadHeldOut": {
+      "sessions": 518109,
+      "visits": 958338,
+      "eventsPerVisitMean": 4.74,
+      "eventsPerVisitMedian": 2,
+      "eventsPerVisitP90": 11,
+      "singleEventShare": 0.33,
+      "visitDurationMedianSec": 76.2,
+      "visitDurationMeanSec": 382.8,
+      "cartVisitShare": 0.163,
+      "orderVisitShare": 0.059,
+      "gapMedianSec": 39.6
+    },
+    "mappingCaveat": "OTTO events are item clicks/carts/orders, not pageviews. Sim pages include home/list/search. Compare shape (single share, median, tail, funnel shares), not exact equality."
+  },
+  "nemotron": {
+    "source": "NVIDIA Nemotron-Personas variants, CC BY 4.0 verified per dataset card, synthetic census-grounded. Cross-check only: general adult population vs sim internet-user population.",
+    "vietnam": {
+      "n": 3000,
+      "ageMean": 44.2,
+      "ageMedian": 43,
+      "femaleShare": 0.524
+    },
+    "usa": {
+      "n": 3000,
+      "ageMean": 39.4,
+      "ageMedian": 38,
+      "femaleShare": 0.503
+    },
+    "euPooledFrDeBe": {
+      "n": 2216667,
+      "ageMean": 50.69,
+      "femaleShare": 0.5175,
+      "source": "NVIDIA Nemotron-Personas France/Germany/Belgium full-population statistics endpoint, CC BY 4.0 verified on dataset cards. Adults 18+."
+    },
+    "singapore": {
+      "n": 148000,
+      "ageMean": 47.4,
+      "ageMedian": 47,
+      "femaleShare": 0.509,
+      "source": "NVIDIA Nemotron-Personas Singapore, CC BY 4.0. High-income outlier; cross-check only, not fitted to sea preset."
+    }
+  },
+  "uciOnlineShoppers": {
+    "source": "UCI Online Shoppers Purchasing Intention, 12330 sessions, DOI 10.24432/C5F88Q. License field not exposed by UCI API at check time - used as offline cross-check only, no data bundled.",
+    "revenueShare": 0.155,
+    "returningShare": 0.856,
+    "pagesMedian": 20,
+    "durationMedianSec": 680
+  },
+  "adressa": {
+    "source": "Adressa news dataset (NTNU/Adresseavisen), CC BY-NC-SA 4.0 non-commercial; derived aggregates only, raw not bundled. Fit day 2017-01-02 full file from one_week light version; held-out 2017-01-05 first 500k events (window-censored at start, single share inflated).",
+    "fitDay": {
+      "events": 327586,
+      "users": 98016,
+      "sessions": 117304,
+      "pagesMean": 2.793,
+      "pagesMedian": 2,
+      "singleShare": 0.442,
+      "durationMeanSec": 208.2,
+      "durationMedianSec": 14,
+      "activeTimeUnder15Share": 0.368,
+      "activeTimeMedianSec": 24,
+      "articleActiveMedianSec": 43,
+      "returnGapMedianHoursWithinDay": 1.53
+    },
+    "heldOutDay": {
+      "events": 500000,
+      "users": 136667,
+      "sessions": 180529,
+      "pagesMean": 2.77,
+      "pagesMedian": 2,
+      "singleShare": 0.48,
+      "durationMeanSec": 223.6,
+      "durationMedianSec": 9,
+      "activeTimeUnder15Share": 0.342,
+      "activeTimeMedianSec": 26,
+      "ksPagesVsSim": 0.0895,
+      "ksLogDurationVsSim": 0.0483,
+      "aucSimpleFeature": 0.522
+    }
+  },
+  "mind": {
+    "source": "MIND Microsoft News, Microsoft Research License Terms (research, no redistribution); derived aggregates only. MINDsmall train fit / dev held-out, 50000 users each, users sampled with at least 5 clicks so zero-click feed loads are absent by construction.",
+    "train": {
+      "impressions": 156965,
+      "clicksPerImpressionMean": 1.506,
+      "sessions30m": 146403,
+      "impressionsPerSessionMean": 1.072,
+      "singleImpressionShare": 0.937,
+      "clicksPerSessionMean": 1.614,
+      "returnGapMedianHours": 16.83
+    },
+    "devHeldOut": {
+      "impressions": 73152,
+      "clicksPerImpressionMean": 1.523,
+      "sessions30m": 68285,
+      "impressionsPerSessionMean": 1.071,
+      "singleImpressionShare": 0.938,
+      "clicksPerSessionMean": 1.631,
+      "returnGapMedianHours": 2.52,
+      "returnGapCaveat": "dev window is one day, return gaps censored"
+    }
+  },
+  "webQAmGaze": {
+    "source": "WebQAmGaze (Ribeiro et al.), CC BY 4.0 repo LICENCE verified; English fixation files, 140 participants sampled evenly from 208, split 70 fit / 70 held-out participants. Webcam gaze: fixated share includes skipping and tracker loss.",
+    "fit": {
+      "participants": 70,
+      "texts": 682,
+      "fixatedWordShareMean": 0.428,
+      "trtMsPerWordMedian": 99.0
+    },
+    "heldOut": {
+      "participants": 70,
+      "texts": 669,
+      "fixatedWordShareMean": 0.435,
+      "fixatedWordShareMedian": 0.429,
+      "trtMsPerWordMedian": 89.0,
+      "readingSecPerTextMedian": 8.08
+    }
+  },
+  "rees46": {
+    "source": "REES46 eCommerce behavior data from multi-category store (Open CDP), Oct 2019 file head streamed from data.rees46.com 2026-12-14; publisher states free use with attribution to dataset page + REES46 Marketing Platform, Kaggle license field copyright-authors. Derived aggregates only, raw not bundled. Validation-only cross-check, never fitted.",
+    "method": "First 300MB of 2019-Oct.csv.gz (7419546 events, 2019-10-01 to 2019-10-06 17:20 UTC); interior sessions only (first event >= start+12h, last <= end-12h) to limit window censoring.",
+    "interiorOct2019Head": {
+      "sessions": 1239205,
+      "eventsPerSessionMean": 4.7341,
+      "eventsPerSessionMedian": 2,
+      "eventsPerSessionP90": 11,
+      "viewsPerSessionMean": 4.5516,
+      "singleEventShare": 0.3392,
+      "durationMedianSec": 69,
+      "durationMeanSec": 609.5,
+      "cartSessionShare": 0.0617,
+      "purchaseSessionShare": 0.0677,
+      "purchaseGivenCartShare": 0.5038
+    },
+    "mappingCaveat": "Events are product views/cart adds/purchases in product-view sessions (no homepage bounce denominator); cart is an add-to-cart event, not a cart page visit. Session shape (single/median/mean) independently matches OTTO held-out; funnel shares are a different denominator and must not be averaged with OTTO cart/order visit shares. Duration mean reflects the store session-id timeout, longer than OTTO 1800s visit split."
+  }
+}

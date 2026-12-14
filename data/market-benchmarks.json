@@ -1,0 +1,38 @@
+{
+  "note": "Published aggregate statistics with attribution, used as calibration targets and cross-checks. No raw vendor data is bundled. See docs/DATA-SOURCES.md for terms per source.",
+  "contentsquare2026": {
+    "source": "Contentsquare Digital Experience Benchmarks 2026 (99B sessions, 6500+ websites, Q4 2025 vs Q4 2024, vendor customer data)",
+    "rows": {
+      "content": { "industry": "Media", "pagesPerSession": 2.5, "sessionSec": 145, "scrollRate": 0.614 },
+      "commerce": { "industry": "Retail", "pagesPerSession": 5.1, "sessionSec": 178, "scrollRate": 0.423 },
+      "saas": { "industry": "Software", "pagesPerSession": 4.2, "sessionSec": 184, "scrollRate": 0.432 },
+      "booking": { "industry": "Travel and hospitality", "pagesPerSession": 5.4, "sessionSec": 266, "scrollRate": 0.551 },
+      "all": { "industry": "All industries", "pagesPerSession": 4.6, "sessionSec": 182, "scrollRate": 0.468 }
+    }
+  },
+  "chartbeat": {
+    "source": "Chartbeat engaged-time research (2B visits analysis reported 2014; 100M pageviews July 2015)",
+    "pageviewsUnder15sEngaged": 0.55,
+    "medianArticleVisitorsUnder15s": 0.40
+  },
+  "botSharePriors": {
+    "note": "Vendor definitions differ (requests vs sessions, network scope). Used only as a plausible range for mixture priors, never as constants.",
+    "imperva2025": { "human": 0.47, "goodBot": 0.13, "badBot": 0.40, "scope": "Thales/Imperva network traffic 2025" },
+    "datadome2026": { "human": 0.734, "goodBot": 0.099, "badBot": 0.154, "aiAgent": 0.013, "scope": "DataDome customer requests Jul 2025-Jun 2026, after CDN filtering" },
+    "cloudflareRadar2025": { "humanHtmlRequests": 0.47, "scope": "Cloudflare HTML page requests, Dec 2025, CC BY-NC cross-check only" }
+  },
+  "ga4Engagement": {
+    "source": "Published GA4 engagement-rate benchmarks (engaged = over 10s, key event, or 2+ views). Siege Media 546 GA4 properties, 16B sessions Jan 2024-Aug 2026, median per property; ConvRadar 80 properties Oct 2025-Oct 2026; Databox 15 industries Aug 2023. Vendor panels, GA4 definition identical, samples differ.",
+    "ecommerceRetailMedian": { "siegeMedia": 0.544, "convRadar": 0.603, "databox2023": 0.639 },
+    "saasMedianSiegeMedia": 0.466,
+    "note": "Sim commerce GA4-engaged 0.680 (v0.5) remains above these medians. Joint incompatibility: OTTO/REES46 single-event share 0.33-0.34 implies multi-page share 0.66+, so GA4-engaged cannot fall into the 0.54-0.61 retail band while matching held-out session shape; denominators differ (click/product-view visits vs all GA sessions). Printed, not fitted away."
+  },
+  "funnelMarket": {
+    "source": "Dynamic Yield rolling benchmarks via Smart Insights (2024 data), Littledata Shopify panel, Baymard cart-abandonment meta-analysis (50 studies), Contentsquare 2026 conversion. All-session denominators.",
+    "sessionToAddToCart": [0.05, 0.08],
+    "sessionToCheckoutStarted": [0.03, 0.045],
+    "sessionToOrder": [0.014, 0.029],
+    "cartAbandonmentBaymard": 0.7022,
+    "note": "OTTO cart/order visit shares (0.163/0.059 held-out) and REES46 purchase session share (0.068) sit far above all-session market funnel because their denominators exclude no-click bounce sessions. Sim cart/checkout page-visit shares are scored against OTTO only; market funnel is a denominator cross-check."
+  }
+}

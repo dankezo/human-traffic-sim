@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>human-traffic-sim - Real / virtual identity sandbox</title>
+<meta name="description" content="A labeled simulated traffic population for testing your own site. Composite trust 88.6%, measured on held-out data.">
+<style>
+:root{
+ --bg:#f7f7f5;--surface:#fff;--ink:#17181a;--muted:#5c6066;--line:#e3e3de;
+ --green:#0e7a4a;--green-soft:#e4f2ea;--amber:#9a6206;--amber-soft:#f7ecd4;
+ --red:#b3261e;--red-soft:#f9e6e4;--blue:#2456a6;--blue-soft:#e5ecf8;
+ --r:12px;--max:1280px;
+ --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+.hero-grid>*,.trust-grid>*,.sim-grid>*,.code-grid>*,.two>*,.faq>*,.arch>*{min-width:0}
+pre{max-width:100%}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:600}
+h1{font-size:clamp(38px,5.2vw,64px);line-height:1.04;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+.sub{color:var(--muted);max-width:56ch}
+section{padding:72px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:32px;flex-wrap:wrap}
+.sec-head .sub{text-align:right}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(247,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:28px;height:60px}
+.logo{font-family:var(--mono);font-weight:700;font-size:15px;text-decoration:none}
+.logo b{color:var(--green)}
+.nav-links{display:flex;gap:22px;font-size:14px}
+.nav-links a{text-decoration:none;color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+.lang{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.lang select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;padding:0 8px;cursor:pointer}
+.nav-links{margin-left:0}
+.ver{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+/* hero */
+.hero{padding:64px 0 72px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero p.lead{font-size:18px;color:var(--muted);margin:20px 0 28px;max-width:52ch}
+.hero p.lead b{color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--ink);cursor:pointer;font-family:var(--font)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--green);border-color:var(--green)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:1px solid var(--line)}
+.hstat{padding:16px 16px 0 0}
+.hstat+.hstat{border-left:1px solid var(--line);padding-left:16px}
+.hstat .n{font-size:30px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hstat .n small{font-size:16px;color:var(--muted);font-weight:600}
+.hstat .l{font-size:13px;color:var(--muted)}
+/* glass box */
+.glass{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 16px 40px -24px rgba(0,0,0,.18)}
+.glass-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.glass-head .right{margin-left:auto}
+#field{display:block;width:100%;height:340px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:50%}
+.id-card{display:flex;justify-content:space-between;gap:16px;padding:14px 16px;border-top:1px solid var(--line);background:#fbfbfa;font-size:13px}
+.id-card .who{font-weight:650}
+.id-card .meta{color:var(--muted);font-family:var(--mono);font-size:12px;text-align:right}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dot{animation:none}html{scroll-behavior:auto}}
+/* trust */
+.trust-grid{display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:start}
+.big-score{font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.big-score small{font-size:34px;color:var(--muted)}
+.score-note{color:var(--muted);font-size:14px;margin-top:12px;max-width:34ch}
+.layers{display:grid;gap:2px}
+.layer{display:grid;grid-template-columns:190px 1fr 64px 150px;gap:16px;align-items:center;padding:10px 12px;border-radius:8px}
+.layer:hover{background:var(--surface)}
+.layer .name{font-family:var(--mono);font-size:13px;font-weight:600}
+.bar{height:10px;background:#ececea;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width 1s cubic-bezier(.22,.61,.36,1)}
+.bar i.mid{background:#c98a12}.bar i.low{background:#c2543a}
+.layer .val{font-family:var(--mono);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.layer .ev{font-size:12px;color:var(--muted);font-family:var(--mono)}
+/* simulator */
+.sim{background:var(--ink);color:#f2f2ef;border-radius:20px;padding:40px}
+.sim h2{color:#fff}
+.sim .sub{color:#a9adb3}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:32px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.preset{height:36px;padding:0 14px;border-radius:999px;border:1px solid #3a3d42;background:transparent;color:#d8dade;font-family:var(--mono);font-size:13px;cursor:pointer}
+.preset:hover{border-color:#8a8f96}
+.preset.on{background:var(--green);border-color:var(--green);color:#fff}
+.mix-row{display:grid;grid-template-columns:150px 1fr 52px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid #2a2c30}
+.mix-row label{font-size:14px;display:flex;align-items:center;gap:8px}
+.mix-row .pct{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#34373c;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--green);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--green);cursor:grab}
+.sim-out{display:grid;grid-template-columns:190px 1fr;gap:32px;align-items:center}
+.donut-wrap{position:relative;width:190px;height:190px}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut-center .n{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.donut-center .l{font-size:12px;color:#a9adb3}
+.out-rows{display:grid;gap:14px}
+.out-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid #2a2c30;padding-bottom:12px}
+.out-row .l{font-size:14px;color:#c9ccd1}
+.out-row .v{font-family:var(--mono);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.out-row .v small{font-size:13px;color:#a9adb3;font-weight:500}
+.sim-note{margin-top:24px;font-size:13px;color:#8a8f96}
+/* archetypes */
+.arch{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);border-color:#c9c9c2}
+.card .tag{font-family:var(--mono);font-size:12px;color:var(--green);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.card h3{font-size:19px;margin:8px 0 6px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:14px}
+.card .foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
+/* two col lists */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.panel h3{font-size:18px;margin-bottom:14px}
+.panel ul{list-style:none;display:grid;gap:10px;font-size:15px}
+.panel li{display:flex;gap:10px}
+.panel li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:9px}
+.panel.no li::before{background:var(--red)}
+.panel li span{color:var(--muted)}
+/* code */
+.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+pre{background:#141518;color:#e8e9e6;border-radius:14px;padding:22px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.75}
+pre .c{color:#7d828a}pre .g{color:#5fc98f}
+.copy-row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.copy-btn{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer;font-family:var(--font)}
+.copy-btn:hover{border-color:var(--ink)}
+.copy-msg{font-size:13px;color:var(--green);font-weight:600;opacity:0;transition:opacity .3s}
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step:first-child{padding-top:4px}
+.step .no{font-family:var(--mono);font-weight:700;color:var(--green);font-size:15px;padding-top:2px}
+.step h3{font-size:17px}
+.step p{color:var(--muted);font-size:14.5px}
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+summary{font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--green);font-weight:700}
+details[open] summary::after{content:"-"}
+details p{color:var(--muted);font-size:14.5px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);font-size:14px}
+.foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+@media(max-width:900px){
+ .hero-grid,.trust-grid,.sim-grid,.code-grid,.two,.faq{grid-template-columns:1fr}
+ .arch{grid-template-columns:1fr 1fr}
+ .sec-head .sub{text-align:left}
+ .layer{grid-template-columns:130px 1fr 52px}
+ .layer .ev{display:none}
+ .nav-links{display:none}
+ .lang{margin-left:auto}
+ section{padding:52px 0}
+ .sim{padding:26px 20px}
+ .sim-out{grid-template-columns:1fr;justify-items:center}
+ .out-rows{width:100%}
+}
+@media(max-width:560px){
+ .wrap{padding:0 18px}
+ .nav-in{gap:10px}
+ .logo{white-space:nowrap;font-size:13px}
+ .ver{white-space:nowrap;font-size:11px;padding:2px 7px}
+ .lang span{display:none}
+ .arch{grid-template-columns:1fr}
+ .hero-stats{grid-template-columns:1fr 1fr 1fr}
+ .hstat .n{font-size:22px}
+ .big-score{font-size:64px}
+ #field{height:280px}
+ .mix-row{grid-template-columns:118px 1fr 46px}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap nav-in">
+ <a class="logo" href="#top">human-traffic<b>-sim</b></a>
+ <span class="ver">v0.6.0 local</span>
+ <div class="nav-links">
+  <a href="#trust" data-i18n="navTrust">Trust</a><a href="#sim">Sandbox</a><a href="#sites" data-i18n="navSites">Site types</a><a href="#start" data-i18n="navStart">Get started</a><a href="#faq" data-i18n="navFaq">FAQ</a>
+ </div>
+ <label class="lang"><span data-i18n="langLabel">Language</span>
+  <select id="langSel" aria-label="Language">
+   <option value="en">English</option>
+   <option value="vi">Tiếng Việt</option>
+   <option value="zh">中文</option>
+   <option value="ru">Русский</option>
+   <option value="fr">Français</option>
+   <option value="es">Español</option>
+  </select>
+ </label>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap hero-grid">
+ <div>
+  <p class="kicker" data-i18n="heroKicker">Real / virtual identity sandbox</p>
+  <h1 data-i18n="heroH1">10,000 virtual visitors. Each with an identity.</h1>
+  <p class="lead" data-i18n-html="heroLead">A simulated traffic population for <b>your own site</b>: real people, good bots, scrapers, coordinated herds - all carrying ground-truth labels. A defense that wins by blocking everything shows up immediately in the human column.</p>
+  <div class="cta">
+   <a class="btn primary" href="#sim" data-i18n="ctaMix">Mix a population</a>
+   <a class="btn ghost" href="#trust" data-i18n="ctaScore">See the 88.6% measurement</a>
+  </div>
+  <div class="hero-stats">
+   <div class="hstat"><div class="n"><span data-count="88.6" data-dec="1">0</span><small>%</small></div><div class="l" data-i18n="statTrust">composite trust, held-out</div></div>
+   <div class="hstat"><div class="n"><span data-count="10000">0</span></div><div class="l" data-i18n="statPlan">sessions per plan, about 1 second</div></div>
+   <div class="hstat"><div class="n">0</div><div class="l" data-i18n="statDeps">dependencies in the core</div></div>
+  </div>
+ </div>
+ <div class="glass rv" data-i18n-aria="glassAria" aria-label="Virtual identity population in motion">
+  <div class="glass-head"><span class="dot"></span> <span data-i18n="glassHead">virtual population - seed 42</span> <span class="right" id="liveCount">120 identities</span></div>
+  <canvas id="field"></canvas>
+  <div class="legend">
+   <span><i class="sw" style="background:#0e7a4a"></i><span data-i18n="lgHuman">Real people</span></span>
+   <span><i class="sw" style="background:#2456a6"></i><span data-i18n="lgGood">Good bots</span></span>
+   <span><i class="sw" style="background:#c98a12"></i><span data-i18n="lgScraper">Scrapers</span></span>
+   <span><i class="sw" style="background:#b3261e"></i><span data-i18n="lgHerd">Herd / adaptive</span></span>
+  </div>
+  <div class="id-card">
+   <div><div class="who" id="idWho">Identity #0042</div><div id="idWhat">reading, scrolling slowly</div></div>
+   <div class="meta" id="idMeta">VN - Android - Chrome<br>label: human</div>
+  </div>
+ </div>
+</div></header>
+
+<section id="trust"><div class="wrap">
+ <div class="sec-head rv">
+  <div><p class="kicker" data-i18n="trustKicker">Measured, not promised</p><h2 data-i18n="trustH2">88.6% comes with a public formula</h2></div>
+  <p class="sub" data-i18n="trustSub">9 layers, with weights and evidence coefficients printed next to every score. The weakest layer is not hidden.</p>
+ </div>
+ <div class="trust-grid">
+  <div class="rv">
+   <div class="big-score"><span data-count="88.6" data-dec="1">0</span><small>%</small></div>
+   <p class="score-note" data-i18n="scoreNote">Seed 42, 4,000 sessions per site. Five-seed mean: 87.9%. Not a probability of "going undetected", not proof of 0% real-user impact.</p>
+  </div>
+  <div class="layers rv" id="layers"></div>
+ </div>
+</div></section>
+
+<section id="sim" style="padding-top:0"><div class="wrap">
+ <div class="sim rv">
+  <p class="kicker" style="color:#5fc98f" data-i18n="simKicker">Interactive sandbox</p>
+  <h2 data-i18n="simH2">Mix the population, see where the defense pays</h2>
+  <p class="sub" style="margin-top:10px" data-i18n="simSub">Drag each identity class share. The numbers on the right are an illustrative estimate from the tradeoff measured in v0.6.0.</p>
+  <div class="sim-grid">
+   <div>
+    <div class="presets" id="presets">
+     <button class="preset" data-preset="realistic">realistic-web</button>
+     <button class="preset on" data-preset="stress">defense-stress</button>
+     <button class="preset" data-preset="human">human-only</button>
+     <button class="preset" data-preset="bot">bot-only</button>
+    </div>
+    <div id="mixRows"></div>
+   </div>
+   <div class="sim-out">
+    <div class="donut-wrap">
+     <svg width="190" height="190" viewBox="0 0 190 190" id="donut" aria-hidden="true"></svg>
+     <div class="donut-center"><div class="n" id="donutN">10,000</div><div class="l" data-i18n="donutLabel">sessions / plan</div></div>
+    </div>
+    <div class="out-rows">
+     <div class="out-row"><span class="l" data-i18n="outFpL">Real people blocked by mistake (FP)</span><span class="v" id="outFp">0<small>%</small></span></div>
+     <div class="out-row"><span class="l" data-i18n="outRecallL">Bad bots caught (recall)</span><span class="v" id="outRecall">84.8<small>%</small></span></div>
+     <div class="out-row"><span class="l" data-i18n="outYieldL">Remaining bad-bot yield</span><span class="v" id="outYield">32.5<small>%</small></span></div>
+     <div class="out-row"><span class="l" data-i18n="outGoodL">Good bots getting through</span><span class="v" id="outGood">100<small>%</small></span></div>
+    </div>
+   </div>
+  </div>
+  <p class="sim-note" data-i18n-html="simNote">A linear illustrative model over class shares, anchored to the measured tradeoff: human FP 0, bad-bot recall 0.8475. Run <span class="mono">node src/cli.js demo</span> for numbers on your seed and site.</p>
+ </div>
+</div></section>
+
+<section id="sites" style="padding-top:0"><div class="wrap">
+ <div class="sec-head rv">
+  <div><p class="kicker" data-i18n="sitesKicker">6 site types - 5 regions</p><h2 data-i18n="sitesH2">One population, behavior shaped by the venue</h2></div>
+  <p class="sub" data-i18n="sitesSub">Each archetype has its own intent, page flow, bounce and dwell, with a source recorded for every parameter.</p>
+ </div>
+ <div class="arch" id="arch"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <div class="sec-head rv">
+  <div><p class="kicker" data-i18n="boundKicker">Boundaries</p><h2 data-i18n="boundH2">A site owner testing tool, not a weapon</h2></div>
+ </div>
+ <div class="two">
+  <div class="panel rv"><h3 data-i18n="yesH">Included</h3><ul>
+   <li data-i18n-html="yes1">Ground-truth labels <span>for every actor, FP/recall scored per class</span></li>
+   <li data-i18n-html="yes2">Correlated personas <span>age, device, mouse and typing rhythm per person</span></li>
+   <li data-i18n-html="yes3">Reproducible seeds <span>same seed, byte-identical plan</span></li>
+   <li data-i18n-html="yes4">Real-data importers <span>CrUX, GA4, Clarity, Hotjar in aggregate form</span></li>
+  </ul></div>
+  <div class="panel no rv"><h3 data-i18n="noH">Not included</h3><ul>
+   <li data-i18n-html="no1">Captcha solving, stealth, fingerprint spoofing <span>not in this repo</span></li>
+   <li data-i18n-html="no2">Proxy or credential rotation <span>none</span></li>
+   <li data-i18n-html="no3">Running against other people sites <span>localhost by default, ownership flag required beyond it</span></li>
+   <li data-i18n-html="no4">A 0% FP promise <span>the sim is a cheap filter before real shadow traffic</span></li>
+  </ul></div>
+ </div>
+</div></section>
+
+<section id="start" style="padding-top:0"><div class="wrap">
+ <div class="sec-head rv">
+  <div><p class="kicker" data-i18n="startKicker">Get started</p><h2 data-i18n="startH2">Running in 5 minutes</h2></div>
+  <p class="sub" data-i18n="startSub">Node 20+. Zero-dependency core. Browser mode uses optional playwright-core.</p>
+ </div>
+ <div class="code-grid">
+  <div class="rv">
+   <pre id="quickstart"><span class="c" data-i18n="codeC1"># plan -&gt; local twin -&gt; report -&gt; trust score</span>
+node src/cli.js <span class="g">demo</span>
+
+<span class="c" data-i18n="codeC2"># 10,000 sessions, commerce site, VN region</span>
+node src/cli.js plan --sessions 10000 --seed 42 \
+  --site commerce --region vietnam \
+  --mixture defense-stress --gzip --out out/plan.json.gz
+
+<span class="c" data-i18n="codeC3"># trust score by layer</span>
+node src/cli.js <span class="g">trust</span>
+npm test</pre>
+   <div class="copy-row">
+    <button class="copy-btn" id="copyBtn" data-i18n="copyBtn">Copy demo command</button>
+    <span class="copy-msg" id="copyMsg" data-i18n="copyMsg">Copied</span>
+   </div>
+  </div>
+  <div class="steps rv">
+   <div class="step"><div class="no">01</div><div><h3 data-i18n="step1H">Generate the population</h3><p data-i18n="step1P">Personas, device identities and behavior from a seed. One label per actor.</p></div></div>
+   <div class="step"><div class="no">02</div><div><h3 data-i18n="step2H">Run against the twin or your site</h3><p data-i18n="step2P">The bundled local twin, or a site you own under a rate cap.</p></div></div>
+   <div class="step"><div class="no">03</div><div><h3 data-i18n="step3H">Read the tradeoff</h3><p data-i18n="step3P">Human FP, good bots through, recall and yield per bot class.</p></div></div>
+   <div class="step"><div class="no">04</div><div><h3 data-i18n="step4H">Fit with your own data</h3><p data-i18n="step4P">GA4/Clarity/CrUX aggregates tune parameters, no user identifiers exported.</p></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+ <div class="sec-head rv"><div><p class="kicker" data-i18n="faqKicker">FAQ</p><h2 data-i18n="faqH2">Straight talk on what it cannot do</h2></div></div>
+ <div class="faq">
+  <details class="rv"><summary data-i18n="faq1Q">How human is it?</summary><p data-i18n="faq1A">88.6% composite with a public formula. Session and funnel measured on real held-out data, motor/typing on academic human data. Anyone promising 95-100% for a pure simulator is selling something.</p></details>
+  <details class="rv"><summary data-i18n="faq2Q">Can it prove 0% real-user impact?</summary><p data-i18n="faq2A">No. It is a cheap, repeatable filter that runs before real shadow traffic. The final evidence is still real users on a real host.</p></details>
+  <details class="rv"><summary data-i18n="faq3Q">Why no LLM agents at runtime?</summary><p data-i18n="faq3A">Cost and reproducibility. 10,000 sessions generate in about 1 second, identical per seed. Per-action LLMs do not scale to that and do not repeat.</p></details>
+  <details class="rv"><summary data-i18n="faq4Q">Can I use it commercially?</summary><p data-i18n="faq4A">The code is MIT. Some parameters derive from non-commercial datasets (Adressa, MIND) and need a legal check before commercial use, documented in docs/DATA-SOURCES.md.</p></details>
+ </div>
+</div></section>
+
+<footer><div class="wrap foot-in">
+ <span class="mono" data-i18n="footLeft">human-traffic-sim v0.6.0 - MIT - unpublished</span>
+ <span data-i18n="footRight">Test only your own site, or a site you are permitted to test.</span>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const I18N={"en": {"title": "human-traffic-sim - Real / virtual identity sandbox", "metaDesc": "A labeled simulated traffic population for testing your own site. Composite trust 88.6%, measured on held-out data.", "langLabel": "Language", "navTrust": "Trust", "navSites": "Site types", "navStart": "Get started", "navFaq": "FAQ", "heroKicker": "Real / virtual identity sandbox", "heroH1": "10,000 virtual visitors. Each with an identity.", "heroLead": "A simulated traffic population for <b>your own site</b>: real people, good bots, scrapers, coordinated herds - all carrying ground-truth labels. A defense that wins by blocking everything shows up immediately in the human column.", "ctaMix": "Mix a population", "ctaScore": "See the 88.6% measurement", "statTrust": "composite trust, held-out", "statPlan": "sessions per plan, about 1 second", "statDeps": "dependencies in the core", "glassAria": "Virtual identity population in motion", "glassHead": "virtual population - seed 42", "liveCount": "120 identities", "lgHuman": "Real people", "lgGood": "Good bots", "lgScraper": "Scrapers", "lgHerd": "Herd / adaptive", "trustKicker": "Measured, not promised", "trustH2": "88.6% comes with a public formula", "trustSub": "9 layers, with weights and evidence coefficients printed next to every score. The weakest layer is not hidden.", "scoreNote": "Seed 42, 4,000 sessions per site. Five-seed mean: 87.9%. Not a probability of \"going undetected\", not proof of 0% real-user impact.", "evOfficial": "official", "evMarket": "market", "evHeldout": "held-out", "evAcademic": "academic", "evCross": "cross-check", "simKicker": "Interactive sandbox", "simH2": "Mix the population, see where the defense pays", "simSub": "Drag each identity class share. The numbers on the right are an illustrative estimate from the tradeoff measured in v0.6.0.", "donutLabel": "sessions / plan", "outFpL": "Real people blocked by mistake (FP)", "outRecallL": "Bad bots caught (recall)", "outYieldL": "Remaining bad-bot yield", "outGoodL": "Good bots getting through", "simNote": "A linear illustrative model over class shares, anchored to the measured tradeoff: human FP 0, bad-bot recall 0.8475. Run <span class=\"mono\">node src/cli.js demo</span> for numbers on your seed and site.", "clsHuman": "Real people", "clsGood": "Good bots", "clsScraper": "Scrapers", "clsAdaptive": "Adaptive", "clsHerd": "Coordinated herd", "sitesKicker": "6 site types - 5 regions", "sitesH2": "One population, behavior shaped by the venue", "sitesSub": "Each archetype has its own intent, page flow, bounce and dwell, with a source recorded for every parameter.", "archSource": "source", "arch1H": "News / media", "arch1P": "Deep reading, high bounce, dwell tied to visible word count.", "arch2H": "Commerce", "arch2P": "Product views, cart, funnel measured on OTTO held-out.", "arch3H": "SaaS dashboard", "arch3P": "Long sessions, frequent returns, form and table work.", "arch4H": "Search", "arch4P": "Short queries, fast clicks, early exits.", "arch5H": "Community / forum", "arch5P": "Thread reading, replies, daily return rhythm.", "arch6H": "Booking / travel", "arch6P": "Heavy comparison, slow decisions, long forms.", "archBench": "industry benchmarks", "boundKicker": "Boundaries", "boundH2": "A site owner testing tool, not a weapon", "yesH": "Included", "noH": "Not included", "yes1": "Ground-truth labels <span>for every actor, FP/recall scored per class</span>", "yes2": "Correlated personas <span>age, device, mouse and typing rhythm per person</span>", "yes3": "Reproducible seeds <span>same seed, byte-identical plan</span>", "yes4": "Real-data importers <span>CrUX, GA4, Clarity, Hotjar in aggregate form</span>", "no1": "Captcha solving, stealth, fingerprint spoofing <span>not in this repo</span>", "no2": "Proxy or credential rotation <span>none</span>", "no3": "Running against other people sites <span>localhost by default, ownership flag required beyond it</span>", "no4": "A 0% FP promise <span>the sim is a cheap filter before real shadow traffic</span>", "startKicker": "Get started", "startH2": "Running in 5 minutes", "startSub": "Node 20+. Zero-dependency core. Browser mode uses optional playwright-core.", "codeC1": "# plan -> local twin -> report -> trust score", "codeC2": "# 10,000 sessions, commerce site, VN region", "codeC3": "# trust score by layer", "copyBtn": "Copy demo command", "copyMsg": "Copied", "step1H": "Generate the population", "step1P": "Personas, device identities and behavior from a seed. One label per actor.", "step2H": "Run against the twin or your site", "step2P": "The bundled local twin, or a site you own under a rate cap.", "step3H": "Read the tradeoff", "step3P": "Human FP, good bots through, recall and yield per bot class.", "step4H": "Fit with your own data", "step4P": "GA4/Clarity/CrUX aggregates tune parameters, no user identifiers exported.", "faqKicker": "FAQ", "faqH2": "Straight talk on what it cannot do", "faq1Q": "How human is it?", "faq1A": "88.6% composite with a public formula. Session and funnel measured on real held-out data, motor/typing on academic human data. Anyone promising 95-100% for a pure simulator is selling something.", "faq2Q": "Can it prove 0% real-user impact?", "faq2A": "No. It is a cheap, repeatable filter that runs before real shadow traffic. The final evidence is still real users on a real host.", "faq3Q": "Why no LLM agents at runtime?", "faq3A": "Cost and reproducibility. 10,000 sessions generate in about 1 second, identical per seed. Per-action LLMs do not scale to that and do not repeat.", "faq4Q": "Can I use it commercially?", "faq4A": "The code is MIT. Some parameters derive from non-commercial datasets (Adressa, MIND) and need a legal check before commercial use, documented in docs/DATA-SOURCES.md.", "footLeft": "human-traffic-sim v0.6.0 - MIT - unpublished", "footRight": "Test only your own site, or a site you are permitted to test.", "id1Who": "Identity #0042", "id1What": "reading, scrolling slowly", "id1Meta": "VN - Android - Chrome", "id1Label": "label: human", "id2Who": "Identity #0117", "id2What": "typing a search, fixing one typo", "id2Meta": "US - Windows - Edge", "id2Label": "label: human", "id3Who": "Identity #0203", "id3What": "crawling the sitemap on schedule", "id3Meta": "- - declared crawler", "id3Label": "label: good-bot", "id4Who": "Identity #0311", "id4What": "walking the whole catalog, even rhythm", "id4Meta": "EU - Linux - headless", "id4Label": "label: scraper", "id5Who": "Identity #0456", "id5What": "4 identities, one shared rhythm", "id5Meta": "NAT cohort - herd", "id5Label": "label: herd"}, "vi": {"title": "human-traffic-sim - Sandbox danh tính thật / ảo", "metaDesc": "Quần thể traffic mô phỏng có nhãn ground-truth để test site của chính bạn. Composite trust 88,6%, đo trên dữ liệu held-out.", "langLabel": "Ngôn ngữ", "navTrust": "Độ tin cậy", "navSites": "Loại site", "navStart": "Bắt đầu", "navFaq": "Hỏi đáp", "heroKicker": "Sandbox danh tính thật / ảo", "heroH1": "10.000 vị khách ảo. Mỗi người một danh tính.", "heroLead": "Quần thể traffic mô phỏng cho site <b>của chính bạn</b>: người thật, bot tốt, scraper, herd phối hợp - tất cả mang nhãn ground-truth. Phòng thủ thắng bằng cách chặn hết sẽ lộ ngay ở cột người thật.", "ctaMix": "Trộn quần thể thử", "ctaScore": "Xem số đo 88,6%", "statTrust": "composite trust, held-out", "statPlan": "phiên mỗi plan, khoảng 1 giây", "statDeps": "dependency ở core", "glassAria": "Quần thể danh tính ảo đang chuyển động", "glassHead": "quần thể ảo - seed 42", "liveCount": "120 danh tính", "lgHuman": "Người thật", "lgGood": "Bot tốt", "lgScraper": "Scraper", "lgHerd": "Herd / adaptive", "trustKicker": "Đo, không hứa", "trustH2": "88,6% là số có công thức công khai", "trustSub": "9 lớp, trọng số và hệ số bằng chứng in ngay cạnh điểm. Lớp yếu nhất không bị giấu.", "scoreNote": "Seed 42, 4.000 phiên mỗi site. Trung bình 5 seed: 87,9%. Không phải xác suất \"không bị phát hiện\", không phải bằng chứng 0% dính người thật.", "evOfficial": "chính thức", "evMarket": "thị trường", "evHeldout": "held-out", "evAcademic": "học thuật", "evCross": "đối chiếu", "simKicker": "Sandbox tương tác", "simH2": "Trộn quần thể, xem phòng thủ trả giá ở đâu", "simSub": "Kéo tỉ lệ từng lớp danh tính. Số bên phải là ước lượng minh họa từ tradeoff đã đo ở v0.6.0.", "donutLabel": "phiên / plan", "outFpL": "Người thật bị chặn oan (FP)", "outRecallL": "Bot xấu bị bắt (recall)", "outYieldL": "Yield còn lại của bot xấu", "outGoodL": "Bot tốt qua được", "simNote": "Mô hình minh họa tuyến tính theo tỉ lệ lớp, neo vào tradeoff đo thật: human FP 0, bad-bot recall 0,8475. Chạy <span class=\"mono\">node src/cli.js demo</span> để lấy số của seed và site của bạn.", "clsHuman": "Người thật", "clsGood": "Bot tốt", "clsScraper": "Scraper", "clsAdaptive": "Adaptive", "clsHerd": "Herd phối hợp", "sitesKicker": "6 loại site - 5 vùng", "sitesH2": "Cùng một quần thể, hành vi khác theo mặt bằng", "sitesSub": "Mỗi archetype có intent, flow trang, bounce và dwell riêng, ghi nguồn từng tham số.", "archSource": "nguồn", "arch1H": "Tin tức / media", "arch1P": "Đọc sâu, bounce cao, dwell dài theo số chữ nhìn thấy.", "arch2H": "Thương mại", "arch2P": "Xem sản phẩm, giỏ hàng, funnel đo trên OTTO held-out.", "arch3H": "SaaS dashboard", "arch3P": "Phiên dài, quay lại nhiều, thao tác form và bảng.", "arch4H": "Tìm kiếm", "arch4P": "Truy vấn ngắn, click nhanh, rời trang sớm.", "arch5H": "Cộng đồng / forum", "arch5P": "Đọc thread, trả lời, nhịp quay lại theo ngày.", "arch6H": "Đặt vé / du lịch", "arch6P": "So sánh nhiều, quyết định chậm, form dài.", "archBench": "benchmark ngành", "boundKicker": "Ranh giới", "boundH2": "Đồ test của chủ site, không phải vũ khí", "yesH": "Có", "noH": "Không", "yes1": "Nhãn ground-truth <span>cho từng actor, chấm FP/recall theo lớp</span>", "yes2": "Persona tương quan <span>tuổi, thiết bị, nhịp chuột và gõ phím theo người</span>", "yes3": "Seed tái lập <span>cùng seed ra plan giống hệt từng byte</span>", "yes4": "Importer dữ liệu thật <span>CrUX, GA4, Clarity, Hotjar dạng aggregate</span>", "no1": "Giải captcha, stealth, giả fingerprint <span>không có trong repo</span>", "no2": "Xoay proxy, credential <span>không có</span>", "no3": "Chạy site người khác <span>mặc định localhost, ngoài localhost cần cờ sở hữu</span>", "no4": "Hứa 0% FP <span>sim là bộ lọc rẻ trước shadow traffic thật</span>", "startKicker": "Bắt đầu", "startH2": "Chạy thử trong 5 phút", "startSub": "Node 20+. Core không dependency. Browser mode dùng playwright-core tùy chọn.", "codeC1": "# plan -> twin local -> report -> trust score", "codeC2": "# 10.000 phiên, site thương mại, vùng VN", "codeC3": "# điểm tin cậy theo lớp", "copyBtn": "Chép lệnh demo", "copyMsg": "Đã chép", "step1H": "Sinh quần thể", "step1P": "Persona, danh tính thiết bị và hành vi theo seed. Mỗi actor một nhãn.", "step2H": "Chạy vào twin hoặc site của bạn", "step2P": "Twin local đóng gói sẵn, hoặc site bạn sở hữu với trần tốc độ.", "step3H": "Đọc tradeoff", "step3P": "FP người thật, bot tốt qua, recall và yield theo từng lớp bot.", "step4H": "Fit bằng dữ liệu của bạn", "step4P": "Aggregate GA4/Clarity/CrUX chỉnh tham số, không xuất định danh người dùng.", "faqKicker": "Hỏi đáp", "faqH2": "Nói thẳng phần chưa làm được", "faq1Q": "Giống người thật tới đâu?", "faq1A": "88,6% composite có công thức. Session và funnel đo trên held-out thật, motor/typing trên người thật học thuật. Ai hứa 95-100% cho simulator thuần là đang bán hàng.", "faq2Q": "Chứng minh được 0% dính người thật không?", "faq2A": "Không. Đây là bộ lọc rẻ, lặp lại được, chạy trước shadow traffic thật. Bằng chứng cuối vẫn là người dùng thật trên host thật.", "faq3Q": "Sao không dùng LLM agent lúc chạy?", "faq3A": "Chi phí và tái lập. 10.000 phiên sinh khoảng 1 giây, cùng seed giống hệt. LLM từng hành động không scale tới đó và không lặp lại được.", "faq4Q": "Dùng thương mại được không?", "faq4A": "Code MIT. Một số tham số suy ra từ dataset phi thương mại (Adressa, MIND) cần kiểm tra pháp lý trước khi thương mại hóa, ghi rõ trong docs/DATA-SOURCES.md.", "footLeft": "human-traffic-sim v0.6.0 - MIT - chưa publish", "footRight": "Chỉ test site của bạn hoặc site được phép test.", "id1Who": "Danh tính #0042", "id1What": "đang đọc, cuộn chậm", "id1Meta": "VN - Android - Chrome", "id1Label": "nhãn: human", "id2Who": "Danh tính #0117", "id2What": "gõ tìm kiếm, sửa 1 lỗi", "id2Meta": "US - Windows - Edge", "id2Label": "nhãn: human", "id3Who": "Danh tính #0203", "id3What": "quét sitemap theo lịch", "id3Meta": "- - crawler khai báo", "id3Label": "nhãn: good-bot", "id4Who": "Danh tính #0311", "id4What": "đi hết danh mục, nhịp đều", "id4Meta": "EU - Linux - headless", "id4Label": "nhãn: scraper", "id5Who": "Danh tính #0456", "id5What": "4 danh tính, cùng một nhịp", "id5Meta": "NAT cohort - herd", "id5Label": "nhãn: herd"}, "zh": {"title": "human-traffic-sim - 真实 / 虚拟身份沙盒", "metaDesc": "带标签的模拟流量人群，用于测试您自己的网站。综合信任度 88.6%，在留出数据上测得。", "langLabel": "语言", "navTrust": "信任度", "navSites": "网站类型", "navStart": "开始使用", "navFaq": "常见问题", "heroKicker": "真实 / 虚拟身份沙盒", "heroH1": "10,000 名虚拟访客。每人一个身份。", "heroLead": "为<b>您自己的网站</b>准备的模拟流量人群：真人、善意机器人、爬虫、协同群体 - 全部带有真实标签。靠全部封锁取胜的防御，会立刻在真人一栏暴露。", "ctaMix": "混合人群试试", "ctaScore": "查看 88.6% 的测量", "statTrust": "综合信任度，留出集", "statPlan": "每计划会话数，约 1 秒", "statDeps": "核心依赖", "glassAria": "移动中的虚拟身份人群", "glassHead": "虚拟人群 - seed 42", "liveCount": "120 个身份", "lgHuman": "真人", "lgGood": "善意机器人", "lgScraper": "爬虫", "lgHerd": "群体 / 自适应", "trustKicker": "只测量，不承诺", "trustH2": "88.6% 附有公开公式", "trustSub": "9 个层，权重和证据系数都印在每个分数旁。最弱的层不被隐藏。", "scoreNote": "Seed 42，每个网站 4,000 个会话。5 个 seed 平均：87.9%。这不是\"不被发现\"的概率，也不是对真人零影响的证明。", "evOfficial": "官方", "evMarket": "市场", "evHeldout": "留出集", "evAcademic": "学术", "evCross": "交叉验证", "simKicker": "交互沙盒", "simH2": "混合人群，看防御在哪里付出代价", "simSub": "拖动每个身份类别的比例。右侧数字是基于 v0.6.0 实测权衡的示意估算。", "donutLabel": "会话 / 计划", "outFpL": "真人被误拦 (FP)", "outRecallL": "坏机器人被抓住 (recall)", "outYieldL": "坏机器人剩余产出", "outGoodL": "善意机器人通过", "simNote": "按类别比例的线性示意模型，锚定实测权衡：真人 FP 0，坏机器人 recall 0.8475。运行 <span class=\"mono\">node src/cli.js demo</span> 获取您的 seed 和网站数字。", "clsHuman": "真人", "clsGood": "善意机器人", "clsScraper": "爬虫", "clsAdaptive": "自适应", "clsHerd": "协同群体", "sitesKicker": "6 种网站类型 - 5 个地区", "sitesH2": "同一人群，行为随场景而变", "sitesSub": "每个原型都有自己的意图、页面流、跳出和停留，每个参数都记录来源。", "archSource": "来源", "arch1H": "新闻 / 媒体", "arch1P": "深度阅读、高跳出、停留与可见字数相关。", "arch2H": "电商", "arch2P": "浏览商品、购物车，漏斗在 OTTO 留出集上测量。", "arch3H": "SaaS 仪表盘", "arch3P": "长会话、频繁返回、表单和表格操作。", "arch4H": "搜索", "arch4P": "短查询、快速点击、早离开。", "arch5H": "社区 / 论坛", "arch5P": "读帖、回复、每日返回节奏。", "arch6H": "预订 / 旅行", "arch6P": "大量比较、决策慢、表单长。", "archBench": "行业基准", "boundKicker": "边界", "boundH2": "网站所有者的测试工具，不是武器", "yesH": "包含", "noH": "不包含", "yes1": "真实标签 <span>每个 actor 都有，按类别评分 FP/recall</span>", "yes2": "相关 persona <span>年龄、设备、鼠标和打字节奏按人关联</span>", "yes3": "可复现 seed <span>相同 seed，计划逐字节一致</span>", "yes4": "真实数据导入器 <span>CrUX、GA4、Clarity、Hotjar 聚合形式</span>", "no1": "解验证码、隐身、伪造指纹 <span>不在此仓库中</span>", "no2": "代理或凭据轮换 <span>没有</span>", "no3": "对他人网站运行 <span>默认 localhost，超出需所有权标志</span>", "no4": "0% FP 承诺 <span>sim 是真实影子流量前的廉价过滤器</span>", "startKicker": "开始使用", "startH2": "5 分钟跑起来", "startSub": "Node 20+。核心零依赖。浏览器模式使用可选的 playwright-core。", "codeC1": "# plan -> 本地 twin -> report -> trust score", "codeC2": "# 10,000 个会话，电商网站，VN 地区", "codeC3": "# 按层信任分数", "copyBtn": "复制 demo 命令", "copyMsg": "已复制", "step1H": "生成人群", "step1P": "由 seed 生成 persona、设备身份和行为。每个 actor 一个标签。", "step2H": "对 twin 或您的网站运行", "step2P": "内置本地 twin，或您拥有的网站（带速率上限）。", "step3H": "读权衡", "step3P": "真人 FP、善意机器人通过、每类机器人的 recall 和产出。", "step4H": "用您的数据拟合", "step4P": "GA4/Clarity/CrUX 聚合调整参数，不导出用户标识。", "faqKicker": "常见问题", "faqH2": "直说它做不到的部分", "faq1Q": "有多像真人？", "faq1A": "88.6% 综合分，公式公开。会话和漏斗在真实留出数据上测量，运动/打字在学术真人数据上。谁为纯模拟器承诺 95-100%，谁就是在卖东西。", "faq2Q": "能证明对真人零影响吗？", "faq2A": "不能。它是真实影子流量之前运行的廉价、可重复过滤器。最终证据仍是真实主机上的真实用户。", "faq3Q": "为什么运行时不用 LLM agent？", "faq3A": "成本和可复现性。10,000 个会话约 1 秒生成，相同 seed 完全一致。逐动作 LLM 无法扩展到这个规模，也无法重复。", "faq4Q": "可以商用吗？", "faq4A": "代码是 MIT。一些参数源自非商业数据集（Adressa、MIND），商用前需要法律审查，记录在 docs/DATA-SOURCES.md。", "footLeft": "human-traffic-sim v0.6.0 - MIT - 未发布", "footRight": "只测试您自己的网站，或您获准测试的网站。", "id1Who": "身份 #0042", "id1What": "正在阅读，缓慢滚动", "id1Meta": "VN - Android - Chrome", "id1Label": "标签：human", "id2Who": "身份 #0117", "id2What": "输入搜索，修正一个错字", "id2Meta": "US - Windows - Edge", "id2Label": "标签：human", "id3Who": "身份 #0203", "id3What": "按计划抓取 sitemap", "id3Meta": "- - 已声明的爬虫", "id3Label": "标签：good-bot", "id4Who": "身份 #0311", "id4What": "走完整个目录，节奏均匀", "id4Meta": "EU - Linux - headless", "id4Label": "标签：scraper", "id5Who": "身份 #0456", "id5What": "4 个身份，同一节奏", "id5Meta": "NAT 群组 - herd", "id5Label": "标签：herd"}, "ru": {"title": "human-traffic-sim - Песочница реальных и виртуальных личностей", "metaDesc": "Промаркированная популяция симулированного трафика для тестирования вашего сайта. Составное доверие 88,6%, измерено на отложенных данных.", "langLabel": "Язык", "navTrust": "Доверие", "navSites": "Типы сайтов", "navStart": "Начало работы", "navFaq": "Вопросы", "heroKicker": "Песочница реальных и виртуальных личностей", "heroH1": "10 000 виртуальных посетителей. У каждого своя личность.", "heroLead": "Популяция симулированного трафика для <b>вашего сайта</b>: реальные люди, хорошие боты, скраперы, скоординированные стада - все с метками ground-truth. Защита, побеждающая блокировкой всего, сразу видна в колонке людей.", "ctaMix": "Смешать популяцию", "ctaScore": "Смотреть измерение 88,6%", "statTrust": "составное доверие, held-out", "statPlan": "сессий в плане, около 1 секунды", "statDeps": "зависимостей в ядре", "glassAria": "Движущаяся популяция виртуальных личностей", "glassHead": "виртуальная популяция - seed 42", "liveCount": "120 личностей", "lgHuman": "Реальные люди", "lgGood": "Хорошие боты", "lgScraper": "Скраперы", "lgHerd": "Стадо / адаптивные", "trustKicker": "Измерено, а не обещано", "trustH2": "88,6% - с публичной формулой", "trustSub": "9 слоёв, веса и коэффициенты доказательств напечатаны рядом с каждой оценкой. Самый слабый слой не спрятан.", "scoreNote": "Seed 42, 4 000 сессий на сайт. Среднее по пяти seed: 87,9%. Не вероятность «остаться незамеченным» и не доказательство нулевого влияния на реальных пользователей.", "evOfficial": "официальные", "evMarket": "рынок", "evHeldout": "held-out", "evAcademic": "академические", "evCross": "перекрёстная проверка", "simKicker": "Интерактивная песочница", "simH2": "Смешайте популяцию и посмотрите, где платит защита", "simSub": "Двигайте долю каждого класса личностей. Цифры справа - иллюстративная оценка по компромиссу, измеренному в v0.6.0.", "donutLabel": "сессий / план", "outFpL": "Реальные люди, заблокированные по ошибке (FP)", "outRecallL": "Пойманные плохие боты (recall)", "outYieldL": "Оставшийся yield плохих ботов", "outGoodL": "Хорошие боты проходят", "simNote": "Линейная иллюстративная модель по долям классов, привязанная к измеренному компромиссу: human FP 0, bad-bot recall 0,8475. Запустите <span class=\"mono\">node src/cli.js demo</span> для цифр по вашему seed и сайту.", "clsHuman": "Реальные люди", "clsGood": "Хорошие боты", "clsScraper": "Скраперы", "clsAdaptive": "Адаптивные", "clsHerd": "Скоординированное стадо", "sitesKicker": "6 типов сайтов - 5 регионов", "sitesH2": "Одна популяция, поведение зависит от площадки", "sitesSub": "У каждого архетипа свои намерения, поток страниц, bounce и dwell, источник записан для каждого параметра.", "archSource": "источник", "arch1H": "Новости / медиа", "arch1P": "Глубокое чтение, высокий bounce, dwell зависит от видимого объёма текста.", "arch2H": "Коммерция", "arch2P": "Просмотр товаров, корзина, воронка измерена на OTTO held-out.", "arch3H": "SaaS-дашборд", "arch3P": "Длинные сессии, частые возвраты, работа с формами и таблицами.", "arch4H": "Поиск", "arch4P": "Короткие запросы, быстрые клики, ранние уходы.", "arch5H": "Сообщество / форум", "arch5P": "Чтение тредов, ответы, ежедневный ритм возвратов.", "arch6H": "Бронирование / путешествия", "arch6P": "Много сравнений, медленные решения, длинные формы.", "archBench": "отраслевые бенчмарки", "boundKicker": "Границы", "boundH2": "Инструмент тестирования владельца сайта, а не оружие", "yesH": "Есть", "noH": "Нет", "yes1": "Метки ground-truth <span>для каждого актора, FP/recall по классам</span>", "yes2": "Коррелированные персоны <span>возраст, устройство, ритм мыши и печати по человеку</span>", "yes3": "Воспроизводимые seed <span>тот же seed - план байт в байт</span>", "yes4": "Импортёры реальных данных <span>CrUX, GA4, Clarity, Hotjar в агрегатах</span>", "no1": "Решение капчи, stealth, подмена отпечатков <span>нет в этом репозитории</span>", "no2": "Ротация прокси и учётных данных <span>нет</span>", "no3": "Запуск по чужим сайтам <span>по умолчанию localhost, дальше нужен флаг владения</span>", "no4": "Обещание 0% FP <span>sim - дешёвый фильтр перед реальным shadow-трафиком</span>", "startKicker": "Начало работы", "startH2": "Запуск за 5 минут", "startSub": "Node 20+. Ядро без зависимостей. Браузерный режим использует опциональный playwright-core.", "codeC1": "# plan -> локальный twin -> report -> trust score", "codeC2": "# 10 000 сессий, коммерческий сайт, регион VN", "codeC3": "# оценка доверия по слоям", "copyBtn": "Копировать команду demo", "copyMsg": "Скопировано", "step1H": "Сгенерировать популяцию", "step1P": "Персоны, идентичности устройств и поведение из seed. Одна метка на актора.", "step2H": "Запуск по twin или вашему сайту", "step2P": "Встроенный локальный twin или ваш сайт с ограничением скорости.", "step3H": "Читать компромисс", "step3P": "Human FP, хорошие боты проходят, recall и yield по классам ботов.", "step4H": "Подгонка по вашим данным", "step4P": "Агрегаты GA4/Clarity/CrUX настраивают параметры, идентификаторы пользователей не экспортируются.", "faqKicker": "Вопросы", "faqH2": "Прямо о том, чего он не умеет", "faq1Q": "Насколько он человечен?", "faq1A": "88,6% составной оценки с публичной формулой. Сессии и воронка измерены на реальных held-out данных, моторика и печать - на академических человеческих. Кто обещает 95-100% чистому симулятору - тот продаёт.", "faq2Q": "Может ли он доказать нулевое влияние на реальных пользователей?", "faq2A": "Нет. Это дешёвый повторяемый фильтр перед реальным shadow-трафиком. Финальное доказательство - реальные пользователи на реальном хосте.", "faq3Q": "Почему без LLM-агентов во время работы?", "faq3A": "Стоимость и воспроизводимость. 10 000 сессий генерируются примерно за 1 секунду, идентично по seed. LLM на каждое действие так не масштабируется и не повторяется.", "faq4Q": "Можно ли использовать коммерчески?", "faq4A": "Код под MIT. Часть параметров выведена из некоммерческих датасетов (Adressa, MIND) и требует юридической проверки перед коммерческим использованием, указано в docs/DATA-SOURCES.md.", "footLeft": "human-traffic-sim v0.6.0 - MIT - не опубликовано", "footRight": "Тестируйте только свой сайт или сайт, который вам разрешено тестировать.", "id1Who": "Личность #0042", "id1What": "читает, медленно скроллит", "id1Meta": "VN - Android - Chrome", "id1Label": "метка: human", "id2Who": "Личность #0117", "id2What": "печатает запрос, исправляет одну опечатку", "id2Meta": "US - Windows - Edge", "id2Label": "метка: human", "id3Who": "Личность #0203", "id3What": "сканирует sitemap по расписанию", "id3Meta": "- - заявленный краулер", "id3Label": "метка: good-bot", "id4Who": "Личность #0311", "id4What": "идёт по всему каталогу, ровный ритм", "id4Meta": "EU - Linux - headless", "id4Label": "метка: scraper", "id5Who": "Личность #0456", "id5What": "4 личности, один общий ритм", "id5Meta": "NAT-когорта - стадо", "id5Label": "метка: herd"}, "fr": {"title": "human-traffic-sim - Bac à sable d'identités réelles / virtuelles", "metaDesc": "Une population de trafic simulé étiquetée pour tester votre propre site. Confiance composite 88,6 %, mesurée sur des données held-out.", "langLabel": "Langue", "navTrust": "Confiance", "navSites": "Types de sites", "navStart": "Démarrer", "navFaq": "FAQ", "heroKicker": "Bac à sable d'identités réelles / virtuelles", "heroH1": "10 000 visiteurs virtuels. Chacun avec une identité.", "heroLead": "Une population de trafic simulé pour <b>votre propre site</b> : vraies personnes, bons bots, scrapers, troupeaux coordonnés - tous avec des étiquettes ground-truth. Une défense qui gagne en tout bloquant se voit immédiatement dans la colonne humaine.", "ctaMix": "Mélanger une population", "ctaScore": "Voir la mesure de 88,6 %", "statTrust": "confiance composite, held-out", "statPlan": "sessions par plan, environ 1 seconde", "statDeps": "dépendances dans le cœur", "glassAria": "Population d'identités virtuelles en mouvement", "glassHead": "population virtuelle - seed 42", "liveCount": "120 identités", "lgHuman": "Vraies personnes", "lgGood": "Bons bots", "lgScraper": "Scrapers", "lgHerd": "Troupeau / adaptatif", "trustKicker": "Mesuré, pas promis", "trustH2": "88,6 % avec une formule publique", "trustSub": "9 couches, poids et coefficients de preuve imprimés à côté de chaque score. La couche la plus faible n'est pas cachée.", "scoreNote": "Seed 42, 4 000 sessions par site. Moyenne sur cinq seeds : 87,9 %. Ni une probabilité de « passer inaperçu », ni une preuve d'impact nul sur les vrais utilisateurs.", "evOfficial": "officiel", "evMarket": "marché", "evHeldout": "held-out", "evAcademic": "académique", "evCross": "recoupement", "simKicker": "Bac à sable interactif", "simH2": "Mélangez la population, voyez où la défense paie", "simSub": "Faites glisser la part de chaque classe d'identité. Les chiffres à droite sont une estimation illustrative du compromis mesuré en v0.6.0.", "donutLabel": "sessions / plan", "outFpL": "Vraies personnes bloquées à tort (FP)", "outRecallL": "Mauvais bots attrapés (recall)", "outYieldL": "Rendement restant des mauvais bots", "outGoodL": "Bons bots qui passent", "simNote": "Modèle linéaire illustratif selon les parts de classes, ancré au compromis mesuré : FP humain 0, recall des mauvais bots 0,8475. Lancez <span class=\"mono\">node src/cli.js demo</span> pour vos chiffres, seed et site.", "clsHuman": "Vraies personnes", "clsGood": "Bons bots", "clsScraper": "Scrapers", "clsAdaptive": "Adaptatif", "clsHerd": "Troupeau coordonné", "sitesKicker": "6 types de sites - 5 régions", "sitesH2": "Une population, un comportement selon le lieu", "sitesSub": "Chaque archétype a son intention, son flux de pages, son bounce et son dwell, avec une source pour chaque paramètre.", "archSource": "source", "arch1H": "Actualités / médias", "arch1P": "Lecture profonde, bounce élevé, dwell lié au nombre de mots visibles.", "arch2H": "Commerce", "arch2P": "Vues produits, panier, funnel mesuré sur OTTO held-out.", "arch3H": "Tableau de bord SaaS", "arch3P": "Sessions longues, retours fréquents, formulaires et tableaux.", "arch4H": "Recherche", "arch4P": "Requêtes courtes, clics rapides, sorties précoces.", "arch5H": "Communauté / forum", "arch5P": "Lecture de fils, réponses, rythme de retour quotidien.", "arch6H": "Réservation / voyage", "arch6P": "Comparaisons nombreuses, décisions lentes, longs formulaires.", "archBench": "benchmarks du secteur", "boundKicker": "Limites", "boundH2": "Un outil de test du propriétaire, pas une arme", "yesH": "Inclus", "noH": "Non inclus", "yes1": "Étiquettes ground-truth <span>pour chaque acteur, FP/recall par classe</span>", "yes2": "Personas corrélés <span>âge, appareil, rythme souris et frappe par personne</span>", "yes3": "Seeds reproductibles <span>même seed, plan identique à l'octet près</span>", "yes4": "Importateurs de données réelles <span>CrUX, GA4, Clarity, Hotjar en agrégats</span>", "no1": "Résolution de captcha, stealth, faux fingerprint <span>absents de ce repo</span>", "no2": "Rotation de proxy ou d'identifiants <span>aucune</span>", "no3": "Lancer contre les sites d'autrui <span>localhost par défaut, drapeau de propriété requis au-delà</span>", "no4": "Promesse de 0 % de FP <span>le sim est un filtre bon marché avant le vrai shadow traffic</span>", "startKicker": "Démarrer", "startH2": "En marche en 5 minutes", "startSub": "Node 20+. Cœur sans dépendance. Le mode navigateur utilise playwright-core en option.", "codeC1": "# plan -> twin local -> report -> trust score", "codeC2": "# 10 000 sessions, site commerce, région VN", "codeC3": "# score de confiance par couche", "copyBtn": "Copier la commande demo", "copyMsg": "Copié", "step1H": "Générer la population", "step1P": "Personas, identités d'appareils et comportement depuis un seed. Une étiquette par acteur.", "step2H": "Lancer contre le twin ou votre site", "step2P": "Le twin local intégré, ou un site que vous possédez sous plafond de débit.", "step3H": "Lire le compromis", "step3P": "FP humain, bons bots qui passent, recall et rendement par classe de bots.", "step4H": "Ajuster avec vos données", "step4P": "Les agrégats GA4/Clarity/CrUX règlent les paramètres, aucun identifiant utilisateur exporté.", "faqKicker": "FAQ", "faqH2": "Parlons franchement de ses limites", "faq1Q": "À quel point est-il humain ?", "faq1A": "88,6 % composite avec formule publique. Session et funnel mesurés sur de vraies données held-out, moteur/frappe sur des données humaines académiques. Quiconque promet 95-100 % pour un simulateur pur vend quelque chose.", "faq2Q": "Peut-il prouver un impact nul sur les vrais utilisateurs ?", "faq2A": "Non. C'est un filtre bon marché et répétable, avant le vrai shadow traffic. La preuve finale reste de vrais utilisateurs sur un vrai hôte.", "faq3Q": "Pourquoi pas d'agents LLM à l'exécution ?", "faq3A": "Coût et reproductibilité. 10 000 sessions générées en environ 1 seconde, identiques par seed. Les LLM par action ne passent pas à cette échelle et ne se répètent pas.", "faq4Q": "Usage commercial possible ?", "faq4A": "Le code est MIT. Certains paramètres dérivent de jeux de données non commerciaux (Adressa, MIND) et exigent une vérification juridique avant usage commercial, documentée dans docs/DATA-SOURCES.md.", "footLeft": "human-traffic-sim v0.6.0 - MIT - non publié", "footRight": "Testez uniquement votre site, ou un site que vous êtes autorisé à tester.", "id1Who": "Identité #0042", "id1What": "lit, défile lentement", "id1Meta": "VN - Android - Chrome", "id1Label": "étiquette : human", "id2Who": "Identité #0117", "id2What": "tape une recherche, corrige une faute", "id2Meta": "US - Windows - Edge", "id2Label": "étiquette : human", "id3Who": "Identité #0203", "id3What": "parcourt le sitemap selon l'horaire", "id3Meta": "- - crawler déclaré", "id3Label": "étiquette : good-bot", "id4Who": "Identité #0311", "id4What": "parcourt tout le catalogue, rythme régulier", "id4Meta": "EU - Linux - headless", "id4Label": "étiquette : scraper", "id5Who": "Identité #0456", "id5What": "4 identités, un même rythme", "id5Meta": "Cohorte NAT - troupeau", "id5Label": "étiquette : herd"}, "es": {"title": "human-traffic-sim - Sandbox de identidades reales / virtuales", "metaDesc": "Una población de tráfico simulado etiquetada para probar tu propio sitio. Confianza compuesta 88,6 %, medida con datos held-out.", "langLabel": "Idioma", "navTrust": "Confianza", "navSites": "Tipos de sitio", "navStart": "Empezar", "navFaq": "Preguntas", "heroKicker": "Sandbox de identidades reales / virtuales", "heroH1": "10.000 visitantes virtuales. Cada uno con una identidad.", "heroLead": "Una población de tráfico simulado para <b>tu propio sitio</b>: personas reales, bots buenos, scrapers, manadas coordinadas, todos con etiquetas ground-truth. Una defensa que gana bloqueando todo se delata enseguida en la columna humana.", "ctaMix": "Mezclar una población", "ctaScore": "Ver la medición del 88,6 %", "statTrust": "confianza compuesta, held-out", "statPlan": "sesiones por plan, cerca de 1 segundo", "statDeps": "dependencias en el núcleo", "glassAria": "Población de identidades virtuales en movimiento", "glassHead": "población virtual - seed 42", "liveCount": "120 identidades", "lgHuman": "Personas reales", "lgGood": "Bots buenos", "lgScraper": "Scrapers", "lgHerd": "Manada / adaptativo", "trustKicker": "Medido, no prometido", "trustH2": "88,6 % con fórmula pública", "trustSub": "9 capas, con pesos y coeficientes de evidencia junto a cada puntuación. La capa más débil no se oculta.", "scoreNote": "Seed 42, 4.000 sesiones por sitio. Media de cinco seeds: 87,9 %. No es la probabilidad de «pasar desapercibido» ni prueba de impacto cero en usuarios reales.", "evOfficial": "oficial", "evMarket": "mercado", "evHeldout": "held-out", "evAcademic": "académico", "evCross": "verificación cruzada", "simKicker": "Sandbox interactivo", "simH2": "Mezcla la población y mira dónde paga la defensa", "simSub": "Arrastra la proporción de cada clase de identidad. Las cifras de la derecha son una estimación ilustrativa del compromiso medido en v0.6.0.", "donutLabel": "sesiones / plan", "outFpL": "Personas reales bloqueadas por error (FP)", "outRecallL": "Bots malos atrapados (recall)", "outYieldL": "Yield restante de bots malos", "outGoodL": "Bots buenos que pasan", "simNote": "Modelo lineal ilustrativo según proporciones de clase, anclado al compromiso medido: FP humano 0, recall de bots malos 0,8475. Ejecuta <span class=\"mono\">node src/cli.js demo</span> para tus cifras, seed y sitio.", "clsHuman": "Personas reales", "clsGood": "Bots buenos", "clsScraper": "Scrapers", "clsAdaptive": "Adaptativo", "clsHerd": "Manada coordinada", "sitesKicker": "6 tipos de sitio - 5 regiones", "sitesH2": "Una población, comportamiento según el escenario", "sitesSub": "Cada arquetipo tiene su intención, flujo de páginas, rebote y permanencia, con fuente registrada para cada parámetro.", "archSource": "fuente", "arch1H": "Noticias / medios", "arch1P": "Lectura profunda, rebote alto, permanencia ligada a las palabras visibles.", "arch2H": "Comercio", "arch2P": "Vistas de producto, carrito, embudo medido en OTTO held-out.", "arch3H": "Panel SaaS", "arch3P": "Sesiones largas, regresos frecuentes, formularios y tablas.", "arch4H": "Búsqueda", "arch4P": "Consultas cortas, clics rápidos, salidas tempranas.", "arch5H": "Comunidad / foro", "arch5P": "Lectura de hilos, respuestas, ritmo de regreso diario.", "arch6H": "Reservas / viajes", "arch6P": "Muchas comparaciones, decisiones lentas, formularios largos.", "archBench": "benchmarks del sector", "boundKicker": "Límites", "boundH2": "Herramienta de prueba del dueño del sitio, no un arma", "yesH": "Incluido", "noH": "No incluido", "yes1": "Etiquetas ground-truth <span>para cada actor, FP/recall por clase</span>", "yes2": "Personas correlacionadas <span>edad, dispositivo, ritmo de ratón y tecleo por persona</span>", "yes3": "Seeds reproducibles <span>mismo seed, plan idéntico byte a byte</span>", "yes4": "Importadores de datos reales <span>CrUX, GA4, Clarity, Hotjar en agregados</span>", "no1": "Resolver captcha, stealth, falsificar huella <span>no está en este repo</span>", "no2": "Rotación de proxy o credenciales <span>ninguna</span>", "no3": "Ejecutar contra sitios ajenos <span>localhost por defecto, fuera se exige marca de propiedad</span>", "no4": "Promesa de 0 % de FP <span>el sim es un filtro barato antes del shadow traffic real</span>", "startKicker": "Empezar", "startH2": "Funcionando en 5 minutos", "startSub": "Node 20+. Núcleo sin dependencias. El modo navegador usa playwright-core opcional.", "codeC1": "# plan -> twin local -> report -> trust score", "codeC2": "# 10.000 sesiones, sitio de comercio, región VN", "codeC3": "# puntuación de confianza por capa", "copyBtn": "Copiar comando demo", "copyMsg": "Copiado", "step1H": "Generar la población", "step1P": "Personas, identidades de dispositivo y comportamiento desde un seed. Una etiqueta por actor.", "step2H": "Ejecutar contra el twin o tu sitio", "step2P": "El twin local incluido, o un sitio tuyo con límite de velocidad.", "step3H": "Leer el compromiso", "step3P": "FP humano, bots buenos que pasan, recall y yield por clase de bot.", "step4H": "Ajustar con tus datos", "step4P": "Los agregados GA4/Clarity/CrUX ajustan parámetros, sin exportar identificadores de usuario.", "faqKicker": "Preguntas", "faqH2": "Hablemos claro de lo que no puede hacer", "faq1Q": "¿Qué tan humano es?", "faq1A": "88,6 % compuesto con fórmula pública. Sesión y embudo medidos con datos held-out reales, motor/tecleo con datos humanos académicos. Quien prometa 95-100 % para un simulador puro está vendiendo algo.", "faq2Q": "¿Puede probar impacto cero en usuarios reales?", "faq2A": "No. Es un filtro barato y repetible, antes del shadow traffic real. La prueba final siguen siendo usuarios reales en un host real.", "faq3Q": "¿Por qué no agentes LLM en ejecución?", "faq3A": "Costo y reproducibilidad. 10.000 sesiones se generan en cerca de 1 segundo, idénticas por seed. Los LLM por acción no escalan así ni se repiten.", "faq4Q": "¿Puedo usarlo comercialmente?", "faq4A": "El código es MIT. Algunos parámetros derivan de datasets no comerciales (Adressa, MIND) y necesitan revisión legal antes del uso comercial, documentado en docs/DATA-SOURCES.md.", "footLeft": "human-traffic-sim v0.6.0 - MIT - sin publicar", "footRight": "Prueba solo tu sitio, o un sitio que tengas permiso de probar.", "id1Who": "Identidad #0042", "id1What": "leyendo, scroll lento", "id1Meta": "VN - Android - Chrome", "id1Label": "etiqueta: human", "id2Who": "Identidad #0117", "id2What": "escribiendo una búsqueda, corrige un error", "id2Meta": "US - Windows - Edge", "id2Label": "etiqueta: human", "id3Who": "Identidad #0203", "id3What": "recorriendo el sitemap según horario", "id3Meta": "- - crawler declarado", "id3Label": "etiqueta: good-bot", "id4Who": "Identidad #0311", "id4What": "recorriendo todo el catálogo, ritmo parejo", "id4Meta": "EU - Linux - headless", "id4Label": "etiqueta: scraper", "id5Who": "Identidad #0456", "id5What": "4 identidades, un mismo ritmo", "id5Meta": "Cohorte NAT - manada", "id5Label": "etiqueta: herd"}};
+const LOCALES={en:'en-US',vi:'vi-VN',zh:'zh-CN',ru:'ru-RU',fr:'fr-FR',es:'es-ES'};
+let LANG='en';
+try{const saved=localStorage.getItem('hts-lang');if(saved&&I18N[saved])LANG=saved}catch(e){}
+const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
+const locale=()=>LOCALES[LANG]||'en-US';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* scroll reveal in/out */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.12});
+$$('.rv').forEach(el=>io.observe(el));
+
+/* count up */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+ if(!e.isIntersecting)return; cio.unobserve(e.target);
+ const end=parseFloat(e.target.dataset.count),dec=+(e.target.dataset.dec||0),t0=performance.now();
+ const fmt=v=>v.toLocaleString(locale(),{minimumFractionDigits:dec,maximumFractionDigits:dec}); e.target.dataset.done=end;
+ if(reduced){e.target.textContent=fmt(end);return}
+ (function tick(t){const p=Math.min(1,(t-t0)/1100),ease=1-Math.pow(1-p,3);
+  e.target.textContent=fmt(end*ease); if(p<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.5});
+$$('[data-count]').forEach(el=>cio.observe(el));
+
+/* trust layers */
+const layers=[
+ ['persona_population',98.3,'evOfficial',0.97,''],
+ ['device_identity',98.2,'evMarket',0.95,''],
+ ['funnel',97.3,'evHeldout',1.00,''],
+ ['typing',93.9,'evAcademic',0.97,''],
+ ['session_shape',91.9,'evHeldout',1.00,''],
+ ['dwell_scroll',89.4,'evAcademic',0.97,''],
+ ['joint_consistency',85.2,'evAcademic',0.97,'mid'],
+ ['mixture_priors',84.8,'evCross',0.80,'mid'],
+ ['motor',81.2,'evAcademic',0.97,'low'],
+];
+const bio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';bio.unobserve(e.target)}}),{threshold:.4});
+function renderLayers(){
+ const num=v=>v.toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('#layers').innerHTML=layers.map(([n,v,ev,coef,c])=>
+  `<div class="layer"><span class="name">${n}</span><span class="bar"><i class="${c}" data-w="${v}"></i></span><span class="val">${v.toLocaleString(locale(),{minimumFractionDigits:1})}</span><span class="ev">${t(ev)} ${num(coef)}</span></div>`).join('');
+ $$('.bar i').forEach(el=>bio.observe(el));
+}
+renderLayers();
+
+/* archetypes */
+const arch=[
+ ['content','arch1H','arch1P','Adressa + Chartbeat'],
+ ['commerce','arch2H','arch2P','OTTO CC BY 4.0'],
+ ['saas','arch3H','arch3P','archBench'],
+ ['search','arch4H','arch4P','archBench'],
+ ['community','arch5H','arch5P','archBench'],
+ ['booking','arch6H','arch6P','archBench'],
+];
+function renderArch(){
+ $('#arch').innerHTML=arch.map(([tag,h,p,f])=>
+  `<article class="card rv in"><div class="tag">${tag}</div><h3>${t(h)}</h3><p>${t(p)}</p><div class="foot"><span>${t('archSource')}</span><span>${f==='archBench'?t(f):f}</span></div></article>`).join('');
+}
+renderArch();
+
+/* identity field canvas */
+const cv=$('#field'),ctx=cv.getContext('2d');
+const kinds=[['#0e7a4a',.58],['#2456a6',.14],['#c98a12',.16],['#b3261e',.12]];
+let W,H,pts=[],mx=-999,my=-999;
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+ W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+function seedPts(){pts=Array.from({length:120},(_,i)=>{
+ let x=Math.random(),kind=0,acc=0;for(let k=0;k<4;k++){acc+=kinds[k][1];if(x<=acc){kind=k;break}}
+ return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+  r:kind===0?3.2:2.6,kind,ph:Math.random()*6.28}})}
+resize();seedPts();
+addEventListener('resize',()=>{resize();seedPts()});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+cv.addEventListener('pointerleave',()=>{mx=my=-999});
+let visible=true;
+new IntersectionObserver(es=>visible=es[0].isIntersecting).observe(cv);
+(function draw(t){
+ requestAnimationFrame(draw);
+ if(!visible)return;
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='rgba(23,24,26,.05)';ctx.lineWidth=1;
+ for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(const p of pts){
+  if(!reduced){
+   p.x+=p.vx+Math.sin(t/1600+p.ph)*.12;p.y+=p.vy+Math.cos(t/1900+p.ph)*.12;
+   const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+   if(d2<6400&&d2>1){const d=Math.sqrt(d2);p.x+=dx/d*1.1;p.y+=dy/d*1.1}
+   if(p.x<6||p.x>W-6)p.vx*=-1; if(p.y<6||p.y>H-6)p.vy*=-1;
+   p.x=Math.max(6,Math.min(W-6,p.x));p.y=Math.max(6,Math.min(H-6,p.y));
+  }
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);
+  ctx.fillStyle=kinds[p.kind][0];ctx.globalAlpha=p.kind===0?.85:.75;ctx.fill();ctx.globalAlpha=1;
+ }
+})(0);
+
+/* rotating identity card */
+const ids=[1,2,3,4,5];
+let idi=0;
+function renderId(){const n=ids[idi];
+ $('#idWho').textContent=t('id'+n+'Who');$('#idWhat').textContent=t('id'+n+'What');
+ $('#idMeta').innerHTML=t('id'+n+'Meta')+'<br>'+t('id'+n+'Label')}
+renderId();
+if(!reduced)setInterval(()=>{idi=(idi+1)%ids.length;renderId()},3400);
+
+/* simulator */
+const classes=[
+ ['human','clsHuman','#0e7a4a',45],
+ ['good','clsGood','#2456a6',10],
+ ['scraper','clsScraper','#c98a12',20],
+ ['adaptive','clsAdaptive','#d4691e',15],
+ ['herd','clsHerd','#b3261e',10],
+];
+const presets={
+ realistic:[58,14,14,8,6], stress:[45,10,20,15,10],
+ human:[100,0,0,0,0], bot:[0,20,35,25,20],
+};
+$('#mixRows').innerHTML=classes.map(([k,label,color,v],i)=>
+ `<div class="mix-row"><label for="mix${i}"><i class="sw" style="background:${color}"></i><span data-cls="${label}">${t(label)}</span></label>
+  <input type="range" id="mix${i}" min="0" max="100" value="${v}" aria-label="${t(label)}">
+  <span class="pct" id="pct${i}">${v}%</span></div>`).join('');
+const sliders=classes.map((_,i)=>$('#mix'+i));
+function fmt(v,d=1){return v.toLocaleString(locale(),{minimumFractionDigits:d,maximumFractionDigits:d})}
+function renderSim(){
+ let vals=sliders.map(s=>+s.value),sum=vals.reduce((a,b)=>a+b,0)||1;
+ let share=vals.map(v=>v/sum*100);
+ share.forEach((v,i)=>$('#pct'+i).textContent=Math.round(v)+'%');
+ /* donut */
+ const R=78,C=2*Math.PI*R;let off=0,svg='';
+ share.forEach((v,i)=>{const len=v/100*C;
+  svg+=`<circle cx="95" cy="95" r="${R}" fill="none" stroke="${classes[i][2]}" stroke-width="26" stroke-dasharray="${Math.max(0,len-2)} ${C-len+2}" stroke-dashoffset="${-off}"/>`;
+  off+=len});
+ $('#donut').innerHTML=svg;
+ /* illustrative tradeoff anchored to measured v0.6 numbers */
+ const bad=share[2]+share[3]+share[4];
+ const recall=bad===0?0:(share[2]*.97+share[3]*.72+share[4]*.80)/bad*100;
+ const yieldLeft=bad===0?0:Math.max(0,(share[2]*.08+share[3]*.55+share[4]*.40)/bad*100);
+ const fp=share[0]===0?0:Math.min(2.4,bad*.012);
+ $('#donutN').textContent=(10000).toLocaleString(locale());
+ $('#outFp').innerHTML=fmt(fp)+'<small>%</small>';
+ $('#outRecall').innerHTML=fmt(recall)+'<small>%</small>';
+ $('#outYield').innerHTML=fmt(yieldLeft)+'<small>%</small>';
+ $('#outGood').innerHTML=(share[1]===0?'-':'100')+'<small>%</small>';
+}
+sliders.forEach(s=>s.addEventListener('input',()=>{
+ $$('#presets .preset').forEach(b=>b.classList.remove('on'));renderSim()}));
+$$('#presets .preset').forEach(b=>b.addEventListener('click',()=>{
+ $$('#presets .preset').forEach(x=>x.classList.toggle('on',x===b));
+ presets[b.dataset.preset].forEach((v,i)=>sliders[i].value=v);renderSim()}));
+renderSim();
+
+/* language */
+function applyLang(lang){
+ LANG=I18N[lang]?lang:'en';
+ document.documentElement.lang=LANG;
+ document.title=t('title');
+ const md=document.querySelector('meta[name=description]');if(md)md.content=t('metaDesc');
+ $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+ $$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+ $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
+ $$('[data-cls]').forEach(el=>{el.textContent=t(el.dataset.cls);
+  const inp=el.closest('.mix-row').querySelector('input');if(inp)inp.setAttribute('aria-label',t(el.dataset.cls))});
+ $('#liveCount').textContent=t('liveCount');
+ const sel=$('#langSel');if(sel)sel.value=LANG;
+ try{localStorage.setItem('hts-lang',LANG)}catch(e){}
+ $$('[data-count]').forEach(el=>{if(el.dataset.done!==undefined){
+  const dec=+(el.dataset.dec||0);
+  el.textContent=(+el.dataset.done).toLocaleString(locale(),{minimumFractionDigits:dec,maximumFractionDigits:dec})}});
+ renderLayers();renderArch();renderId();renderSim();
+}
+$('#langSel').addEventListener('change',e=>applyLang(e.target.value));
+applyLang(LANG);
+
+/* copy */
+$('#copyBtn').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText('node src/cli.js demo')}catch(e){}
+ $('#copyMsg').style.opacity=1;setTimeout(()=>$('#copyMsg').style.opacity=0,1800);
+});
+</script>
+</body>
+</html>

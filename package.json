@@ -1,0 +1,45 @@
+{
+  "author": "Danny Phan",
+  "bin": {
+    "human-traffic-sim": "src/cli.js"
+  },
+  "description": "Human-like synthetic traffic for testing sites you own: seeded personas, human + bot mixture with ground-truth labels, site archetypes, region presets, calibration against real held-out and market data, composite trust score. Scales 1 to 10,000 sessions.",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "keywords": [
+    "synthetic-traffic",
+    "load-testing",
+    "anti-bot-testing",
+    "false-positive",
+    "personas",
+    "playwright"
+  ],
+  "license": "MIT",
+  "main": "src/index.js",
+  "name": "human-traffic-sim",
+  "optionalDependencies": {
+    "playwright-core": "^1.58.0"
+  },
+  "scripts": {
+    "bench:10k": "node scripts/bench-10k.js",
+    "demo": "node src/cli.js demo",
+    "plan": "node src/cli.js plan",
+    "test": "node --test test/*.test.js",
+    "twin": "node src/cli.js twin",
+    "trust": "node src/cli.js trust"
+  },
+  "type": "module",
+  "version": "0.6.0",
+  "homepage": "https://dankezo.github.io/human-traffic-sim/showcase/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dankezo/human-traffic-sim.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dankezo/human-traffic-sim/issues"
+  }
+}

@@ -1,0 +1,597 @@
+{
+  "note": "Derived aggregates only; raw WPP/Nemotron/OPeRA data not bundled. Reproduce with scripts/calibrate-persona-joint.py. See docs/CALIBRATION.md.",
+  "bands": [
+    [
+      16,
+      24
+    ],
+    [
+      25,
+      34
+    ],
+    [
+      35,
+      44
+    ],
+    [
+      45,
+      54
+    ],
+    [
+      55,
+      64
+    ],
+    [
+      65,
+      85
+    ]
+  ],
+  "model": "WPP2024 single-age 2024 population 16-85 reweighted by Eurostat EU2024 age use-rate shape, non-use scaled by World Bank 2024 penetration. Transfer model; Pew/SingStat validation errors below.",
+  "euUseRatesByBand": [
+    98.56,
+    97.72,
+    97.58,
+    95.67,
+    91.03,
+    64.7708
+  ],
+  "euAdultPenetrationImplied": 88.514,
+  "seaPenetrationPopWeighted": 76.8539,
+  "presets": {
+    "vn": {
+      "penetration2024": 84.15,
+      "nonUseScaleK": 1.3799,
+      "useRatesByBand": [
+        98.0129,
+        96.8537,
+        96.6606,
+        94.0249,
+        87.622,
+        51.3859
+      ],
+      "internet": {
+        "bands": [
+          0.1766,
+          0.2171,
+          0.2312,
+          0.1763,
+          0.1345,
+          0.0642
+        ],
+        "ageMean": 40.3631,
+        "femaleShare": 0.5003
+      },
+      "adult16to85": {
+        "bands": [
+          0.1622,
+          0.2019,
+          0.2154,
+          0.169,
+          0.1385,
+          0.1131
+        ],
+        "ageMean": 42.3666,
+        "femaleShare": 0.5166
+      },
+      "oldPresetBands": [
+        0.24,
+        0.3,
+        0.22,
+        0.13,
+        0.07,
+        0.04
+      ],
+      "oldVsTargetTV": 0.1462,
+      "oldBandScore": 0.7075,
+      "sensitivityTV": {
+        "kTimes0.75": 0.0141,
+        "kTimes1.25": 0.015
+      }
+    },
+    "us": {
+      "penetration2024": 94.69,
+      "nonUseScaleK": 0.4623,
+      "useRatesByBand": [
+        99.3343,
+        98.946,
+        98.8812,
+        97.9982,
+        95.8532,
+        83.7135
+      ],
+      "internet": {
+        "bands": [
+          0.1549,
+          0.177,
+          0.1768,
+          0.1563,
+          0.1553,
+          0.1798
+        ],
+        "ageMean": 45.3745,
+        "femaleShare": 0.495
+      },
+      "adult16to85": {
+        "bands": [
+          0.1485,
+          0.1703,
+          0.1703,
+          0.1519,
+          0.1543,
+          0.2046
+        ],
+        "ageMean": 46.3273,
+        "femaleShare": 0.4974
+      },
+      "oldPresetBands": [
+        0.18,
+        0.24,
+        0.22,
+        0.16,
+        0.11,
+        0.09
+      ],
+      "oldVsTargetTV": 0.135,
+      "oldBandScore": 0.7299,
+      "sensitivityTV": {
+        "kTimes0.75": 0.0064,
+        "kTimes1.25": 0.0065
+      }
+    },
+    "eu": {
+      "penetration2024": 88.514,
+      "nonUseScaleK": 1.0,
+      "useRatesByBand": [
+        98.56,
+        97.72,
+        97.58,
+        95.67,
+        91.03,
+        64.7708
+      ],
+      "internet": {
+        "bands": [
+          0.1299,
+          0.1579,
+          0.1779,
+          0.1857,
+          0.1756,
+          0.1729
+        ],
+        "ageMean": 46.642,
+        "femaleShare": 0.5052
+      },
+      "adult16to85": {
+        "bands": [
+          0.1166,
+          0.143,
+          0.1614,
+          0.1718,
+          0.1708,
+          0.2363
+        ],
+        "ageMean": 48.9589,
+        "femaleShare": 0.5101
+      },
+      "oldPresetBands": [
+        0.13,
+        0.2,
+        0.22,
+        0.18,
+        0.14,
+        0.13
+      ],
+      "oldVsTargetTV": 0.0843,
+      "oldBandScore": 0.8315,
+      "sensitivityTV": {
+        "kTimes0.75": 0.0173,
+        "kTimes1.25": 0.0185
+      }
+    },
+    "sea": {
+      "penetration2024": 76.8539,
+      "nonUseScaleK": 2.0152,
+      "useRatesByBand": [
+        97.0982,
+        95.4055,
+        95.1233,
+        91.2744,
+        81.9241,
+        29.0077
+      ],
+      "internet": {
+        "bands": [
+          0.2165,
+          0.2333,
+          0.2186,
+          0.175,
+          0.1218,
+          0.0347
+        ],
+        "ageMean": 38.1572,
+        "femaleShare": 0.4894
+      },
+      "adult16to85": {
+        "bands": [
+          0.1925,
+          0.2112,
+          0.1985,
+          0.1657,
+          0.1286,
+          0.1036
+        ],
+        "ageMean": 41.1076,
+        "femaleShare": 0.5049
+      },
+      "oldPresetBands": [
+        0.26,
+        0.3,
+        0.21,
+        0.12,
+        0.07,
+        0.04
+      ],
+      "oldVsTargetTV": 0.1154,
+      "oldBandScore": 0.7691,
+      "sensitivityTV": {
+        "kTimes0.75": 0.0209,
+        "kTimes1.25": 0.0228
+      }
+    },
+    "global": {
+      "penetration2024": 71.2,
+      "nonUseScaleK": 2.5074,
+      "useRatesByBand": [
+        96.3894,
+        94.2831,
+        93.9321,
+        89.143,
+        77.5087,
+        11.6664
+      ],
+      "internet": {
+        "bands": [
+          0.2277,
+          0.2361,
+          0.2196,
+          0.174,
+          0.1239,
+          0.0186
+        ],
+        "ageMean": 37.4324,
+        "femaleShare": 0.4722
+      },
+      "adult16to85": {
+        "bands": [
+          0.191,
+          0.2025,
+          0.1891,
+          0.158,
+          0.1295,
+          0.1298
+        ],
+        "ageMean": 42.0941,
+        "femaleShare": 0.4998
+      },
+      "oldPresetBands": [
+        0.22,
+        0.28,
+        0.21,
+        0.14,
+        0.09,
+        0.06
+      ],
+      "oldVsTargetTV": 0.0853,
+      "oldBandScore": 0.8295,
+      "sensitivityTV": {
+        "kTimes0.75": 0.0338,
+        "kTimes1.25": 0.0197
+      }
+    },
+    "sg": {
+      "penetration2024": 94.38,
+      "nonUseScaleK": 0.4893,
+      "useRatesByBand": [
+        99.2954,
+        98.8844,
+        98.8159,
+        97.8814,
+        95.6111,
+        82.7627
+      ],
+      "internet": {
+        "bands": [
+          0.1692,
+          0.2418,
+          0.1878,
+          0.1487,
+          0.1272,
+          0.1253
+        ],
+        "ageMean": 41.9304,
+        "femaleShare": 0.4763
+      },
+      "adult16to85": {
+        "bands": [
+          0.1636,
+          0.2348,
+          0.1825,
+          0.1459,
+          0.1278,
+          0.1455
+        ],
+        "ageMean": 42.7546,
+        "femaleShare": 0.4806
+      }
+    }
+  },
+  "education": {
+    "vn": {
+      "tertiary": 0.1699,
+      "vocational": 0.1677,
+      "n": 1000000,
+      "internetTertiary": 0.1861,
+      "internetVocational": 0.1774
+    },
+    "us": {
+      "tertiary": 0.2533,
+      "vocational": 0.2321,
+      "n": 1000000,
+      "caveat": "Nemotron USA includes minors; adult tertiary is higher",
+      "internetTertiary": 0.2726,
+      "internetVocational": 0.2412
+    },
+    "eu": {
+      "tertiary": 0.2078,
+      "vocational": 0.4448,
+      "n": 1916667,
+      "internetTertiary": 0.2205,
+      "internetVocational": 0.4558
+    },
+    "sg": {
+      "tertiary": 0.3523,
+      "vocational": 0.3325,
+      "n": 148000,
+      "internetTertiary": 0.3709,
+      "internetVocational": 0.3379
+    },
+    "sea": {
+      "internetTertiary": 0.2,
+      "internetVocational": 0.2,
+      "caveat": "prior anchored VN 0.186/SG tertiary range; no ID/TH/PH/MY Nemotron variant"
+    },
+    "global": {
+      "internetTertiary": 0.23,
+      "internetVocational": 0.26,
+      "caveat": "prior: mean of vn/us/eu/sea internet targets"
+    }
+  },
+  "heldOutAgreementNemotronVsWpp": {
+    "Vietnam": {
+      "nemotronN": 1000000,
+      "nemotronAgeMean": 44.4742,
+      "wppAdult18AgeMean": 43.8242,
+      "nemotronFemaleShare": 0.5144,
+      "wppAdult18FemaleShare": 0.5198
+    },
+    "Singapore": {
+      "nemotronN": 148000,
+      "nemotronAgeMean": 47.4009,
+      "wppAdult18AgeMean": 44.0291,
+      "nemotronFemaleShare": 0.509,
+      "wppAdult18FemaleShare": 0.483
+    },
+    "France": {
+      "nemotronN": 916667,
+      "nemotronAgeMean": 50.1789,
+      "wppAdult18AgeMean": 50.8817,
+      "nemotronFemaleShare": 0.5241,
+      "wppAdult18FemaleShare": 0.5221
+    },
+    "Germany": {
+      "nemotronN": 1000000,
+      "nemotronAgeMean": 51.4656,
+      "wppAdult18AgeMean": 51.9724,
+      "nemotronFemaleShare": 0.5122,
+      "wppAdult18FemaleShare": 0.5101
+    },
+    "UK": {
+      "nemotronN": 1000000,
+      "nemotronAgeMean": 49.0031,
+      "wppAdult18AgeMean": 49.5471,
+      "nemotronFemaleShare": 0.5166,
+      "wppAdult18FemaleShare": 0.5129
+    },
+    "Belgium": {
+      "nemotronN": 300000,
+      "nemotronAgeMean": 49.6795,
+      "wppAdult18AgeMean": 50.2323,
+      "nemotronFemaleShare": 0.5149,
+      "wppAdult18FemaleShare": 0.5113
+    }
+  },
+  "validation": {
+    "pewUs2023": {
+      "bands": [
+        0.1512,
+        0.1744,
+        0.1752,
+        0.1547,
+        0.1555,
+        0.189
+      ],
+      "ageMean": 45.7659,
+      "tvVsModelTarget": 0.0095
+    },
+    "singstatSg2024": {
+      "actual": {
+        "18-39": 97.84,
+        "40-59": 95.95,
+        "60+": 77.28,
+        "18+": 91.06
+      },
+      "modelImplied60plusRate": 86.6378,
+      "caveat": "SingStat residents 18+; WPP total population incl. non-resident workers; model overstates SG 60+ use"
+    }
+  },
+  "operaJoint": {
+    "source": "OPeRA filtered (NEU-HAI/OPeRA, CC BY 4.0, arXiv:2506.05606), real Amazon shopping, desktop, mostly graduate students",
+    "splitNote": "Dataset train/test overlaps users; joint scoring uses our user-disjoint split (sha256 order, every 3rd user held out).",
+    "personaSample": {
+      "usersWithSurvey": 47,
+      "femaleShare": 0.617,
+      "ageBands": {
+        "25-34 years old": 29,
+        "18-24 years old": 16,
+        "35-44 years old": 2,
+        "null": 5
+      }
+    },
+    "fitUsers": {
+      "sessions": 370,
+      "users": 34,
+      "actionsMean": 11.6081,
+      "actionsMedian": 7.0,
+      "durationMedianSec": 185.3215,
+      "corrLogDurLogActions": 0.5469,
+      "slopeLogDurLogActions": 1.1608,
+      "sdLogDuration": 1.6202,
+      "corrActionsInputs": 0.3059,
+      "inputPerAction": 0.0985,
+      "inputSessionShare": 0.5703,
+      "searchSessionShare": 0.5189,
+      "cartSessionShare": 0.2027,
+      "purchaseSessionShare": 0.573,
+      "purchaseGivenCart": 0.72,
+      "purchaseWithoutCartShare": 0.427
+    },
+    "heldOutUsers": {
+      "sessions": 157,
+      "users": 18,
+      "actionsMean": 9.9427,
+      "actionsMedian": 6,
+      "durationMedianSec": 108.896,
+      "corrLogDurLogActions": 0.6012,
+      "slopeLogDurLogActions": 1.3442,
+      "sdLogDuration": 1.7254,
+      "corrActionsInputs": 0.4908,
+      "inputPerAction": 0.1115,
+      "inputSessionShare": 0.4522,
+      "searchSessionShare": 0.4586,
+      "cartSessionShare": 0.2166,
+      "purchaseSessionShare": 0.6815,
+      "purchaseGivenCart": 0.8235,
+      "purchaseWithoutCartShare": 0.5032
+    },
+    "datasetTrain": {
+      "sessions": 437,
+      "users": 49,
+      "actionsMean": 11.1304,
+      "actionsMedian": 7,
+      "durationMedianSec": 147.466,
+      "corrLogDurLogActions": 0.6009,
+      "slopeLogDurLogActions": 1.3292,
+      "sdLogDuration": 1.7327,
+      "corrActionsInputs": 0.3448,
+      "inputPerAction": 0.1007,
+      "inputSessionShare": 0.524,
+      "searchSessionShare": 0.5126,
+      "cartSessionShare": 0.1968,
+      "purchaseSessionShare": 0.6156,
+      "purchaseGivenCart": 0.7791,
+      "purchaseWithoutCartShare": 0.4622
+    },
+    "datasetTest": {
+      "sessions": 90,
+      "users": 15,
+      "actionsMean": 11.0222,
+      "actionsMedian": 8.0,
+      "durationMedianSec": 202.5495,
+      "corrLogDurLogActions": 0.3108,
+      "slopeLogDurLogActions": 0.5595,
+      "sdLogDuration": 1.2379,
+      "corrActionsInputs": 0.355,
+      "inputPerAction": 0.1079,
+      "inputSessionShare": 0.5889,
+      "searchSessionShare": 0.4444,
+      "cartSessionShare": 0.2556,
+      "purchaseSessionShare": 0.5556,
+      "purchaseGivenCart": 0.6522,
+      "purchaseWithoutCartShare": 0.3889
+    },
+    "traitUserLevelFit": {
+      "Extraversion": {
+        "actions": -0.0169,
+        "purchase": -0.0231,
+        "sessions": 0.1683
+      },
+      "Agreeableness": {
+        "actions": 0.0845,
+        "purchase": 0.0502,
+        "sessions": 0.4468
+      },
+      "Conscientiousness": {
+        "actions": -0.1074,
+        "purchase": -0.1825,
+        "sessions": 0.5608
+      },
+      "Emotional Stability": {
+        "actions": 0.0972,
+        "purchase": -0.0403,
+        "sessions": 0.2161
+      },
+      "Intellect": {
+        "actions": -0.1373,
+        "purchase": 0.1177,
+        "sessions": 0.4727
+      },
+      "ageMid": {
+        "actions": -0.0143,
+        "purchase": -0.0863,
+        "sessions": -0.0041
+      },
+      "female": {
+        "actions": 0.1024,
+        "purchase": 0.2817,
+        "sessions": -0.0923
+      }
+    },
+    "traitUserLevelHeldOut": {
+      "Extraversion": {
+        "actions": -0.0237,
+        "purchase": -0.3396,
+        "sessions": 0.1977
+      },
+      "Agreeableness": {
+        "actions": -0.3165,
+        "purchase": -0.3061,
+        "sessions": 0.3693
+      },
+      "Conscientiousness": {
+        "actions": -0.1802,
+        "purchase": -0.2037,
+        "sessions": 0.1989
+      },
+      "Emotional Stability": {
+        "actions": 0.1711,
+        "purchase": -0.1438,
+        "sessions": -0.2604
+      },
+      "Intellect": {
+        "actions": -0.3452,
+        "purchase": -0.0279,
+        "sessions": 0.0954
+      },
+      "ageMid": {
+        "actions": -0.5042,
+        "purchase": -0.429,
+        "sessions": 0.3691
+      },
+      "female": {
+        "actions": 0.2073,
+        "purchase": 0.0188,
+        "sessions": -0.4022
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "seed": 42,
+  "sessions": 600,
+  "preset": "vn",
+  "mixture": "human-only",
+  "detail": "summary"
+}

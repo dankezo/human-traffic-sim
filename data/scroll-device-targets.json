@@ -1,0 +1,86 @@
+{
+ "device": {
+  "basis": "seed 42, 4000 global commerce sessions. Global deviceBase 0.61/0.35/0.04 to 0.66/0.324/0.016: base weights are pre-conditioning and the office/income desktop boost shifts realized shares about 6 points to desktop, so the old base never realized its stated target. Tablet base 0.04 to 0.02 in vn/us/eu/sea presets (measured tablet page-view range about 0.016-0.024); realized regional shares after: us 0.496/0.484/0.020, eu 0.515/0.465/0.020, vietnam 0.682/0.299/0.020, sea 0.706/0.274/0.020.",
+  "caveats": "Page-view shares fitted as session shares: if phone sessions view fewer pages, true session phone share sits above the page-view share. The fit fixes realized-vs-stated drift; the estimand mismatch stays printed in trust detail.",
+  "crux": "CrUX form-factor held-out not collected: BigQuery chrome-ux-report.materialized.device_summary needs a Google Cloud project (billing-enabled for queries beyond sandbox) and the CrUX API needs a free API key; neither credential is in this repo environment, and no published global form-factor density aggregate was found to substitute. CrUX is CC BY 4.0 and Chrome-only load-weighted, so even with access it would be a cross-check on session share, not a replacement target. The existing fit --crux importer is the path for operators with a key. Device evidence therefore stays measured-against-market 0.95; no tier upgrade claimed.",
+  "simAfter": {
+   "desktop": 0.3835,
+   "phone": 0.6018,
+   "tablet": 0.0147,
+   "totalVariation": 0.0013
+  },
+  "simBefore": {
+   "desktop": 0.4007,
+   "phone": 0.559,
+   "score": 91.7,
+   "tablet": 0.0403,
+   "totalVariation": 0.0415
+  },
+  "target": "StatCounter GlobalStats Oct 2026 page-view shares phone 0.6005 / desktop 0.3835 / tablet 0.016 (CC BY-SA snapshot)"
+ },
+ "license": "OPeRA CC BY 4.0 (NEU-HAI/OPeRA on Hugging Face, arXiv:2506.05606); derived aggregates only, no raw rows bundled. StatCounter snapshot CC BY-SA 3.0 in data/statcounter-snapshot.json.",
+ "opera": {
+  "caveats": "51-54 US shopping users on Amazon desktop Chrome; not mobile, not content reading, not general web. Scroll logging is plugin-throttled. Screenful fit inherits the page-height prior: a taller assumed page raises sim depthScreenfuls at the same depthFraction. Content scroll mean fell 0.5407 to 0.5051 against the Contentsquare media row 0.614 (definition of vendor scroll rate is not depth fraction); that part stays scored and printed, not hidden. Bursts median sim 1 vs held-out pooled 3: sim depth distribution puts more mass just past one screenful (single-burst pages) while the mean matches through the tail; shape gap printed, not fitted away.",
+  "dataset": "OPeRA-full: 692 Amazon shopping sessions, 28904 actions, 19217 scroll actions with scroll_detail (scroll_current_top, scroll_distance_y) and window_size. Chrome desktop plugin; shopping only.",
+  "estimands": "OPeRA records no page height, so depth is screenfuls: maxDepthScreenfuls = 1 + max(scroll_current_top)/windowHeight. Delta is |scroll_distance_y|/windowHeight. Gap is ms between consecutive scroll actions in a pageview (plugin logging floor near 500ms; gaps under 500ms are 0.5% of gaps).",
+  "fit": {
+   "burstsMeanPerUserMean": 6.1133,
+   "burstsMedianPooled": 2,
+   "deltaViewportMedian": 0.3411,
+   "gapMedianMs": 1591,
+   "maxDepthScreenfulsMean": 3.6296,
+   "maxDepthScreenfulsMedian": 1.9235,
+   "pageviews": 3288,
+   "scrolledSharePerUserMean": 0.7369,
+   "scrolledSharePerUserMedian": 0.8082,
+   "upShare": 0.2379,
+   "users": 35
+  },
+  "fitChanges": [
+   "scrollPropensity mean about 0.88 to about 0.76 (persona.js)",
+   "conditional depth symmetric gaussian to right-skewed lognormal median by page type (behavior.js)",
+   "bursts generated from lognormal viewport deltas (median 0.34) until target screenful depth, instead of depth times uniform 4-11",
+   "up-reread bursts actually move position up; realized up share 0.222 vs fit 0.238",
+   "pageHeightScreenfuls prior added so depthFraction and depthScreenfuls agree; bounce shrink now scales screenfuls and events too"
+  ],
+  "heldOut": {
+   "burstsMeanPerUserMean": 5.6585,
+   "burstsMedianPooled": 3,
+   "deltaViewportMedian": 0.3147,
+   "gapMedianMs": 1357,
+   "maxDepthScreenfulsMean": 3.8814,
+   "maxDepthScreenfulsMedian": 1.885,
+   "pageviews": 1070,
+   "scrolledSharePerUserMean": 0.815,
+   "scrolledSharePerUserMedian": 0.8336,
+   "upShare": 0.2367,
+   "users": 18
+  },
+  "pageviewDefinition": "Consecutive actions in a session grouped by URL (navigation or URL change starts a pageview); list = Amazon search (/s), product = /dp or /gp/product. 4358 list/product pageviews. Tab-activate and URL-parameter variants split some real pageviews, inflating no-scroll pageviews; per-user means are the primary estimand because pooled pageviews are dominated by heavy users (fit pooled scrolled share 0.597 vs held-out 0.806, while per-user means are 0.737 vs 0.815).",
+  "simAfter": {
+   "basis": "seed 42, 4000 commerce sessions, desktop list/product pages, full detail; page-height screenfuls prior list 6.5 / product 5.5 (lognormal sigma 0.45), not fitted",
+   "burstsMean": 5.8588,
+   "burstsMedian": 1,
+   "commerceScrollMeanAllPages": 0.4208,
+   "contentScrollMeanAllPages": 0.5015,
+   "deltaViewportMedian": 0.2969,
+   "depthScreenfulsMean": 2.9902,
+   "depthScreenfulsMedian": 2.0847,
+   "pauseMedianMs": 1623,
+   "scrolledShare": 0.7499,
+   "upShare": 0.2158
+  },
+  "simBefore": {
+   "basis": "v0.5.0, seed 42, 4000 commerce sessions, desktop list/product pages (3801 pages), full detail",
+   "burstsMean": 4.2665,
+   "burstsMedian": 4,
+   "depthFractionMean": 0.47,
+   "depthFractionMedian": 0.4986,
+   "note": "Delta and depth in screenfuls were undefined before this lane: the old model had no page-height dimension and labeled 7% of bursts up-reread while still advancing depth.",
+   "pauseMedianMs": 1615,
+   "scrolledShare": 0.8698,
+   "upShare": 0.0682
+  },
+  "split": "By user, never by event: sorted user_id, every third user held out. 36 fit users / 18 held-out users in session table (54 total; 53 with list/product pageviews). HF train/test split is by session and was not used for fit/validate."
+ }
+}

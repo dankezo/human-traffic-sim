@@ -1,0 +1,10 @@
+node_modules/
+out/
+showcase/qa/
+scripts/__pycache__/
+*.pyc
+# Internal phase reports (stale publish status, maintainer process notes)
+REPORT.md
+docs/PHASE-LOG.md
+docs/PUBLISH-PREP.md
+docs/DESIGN-RESEARCH.md

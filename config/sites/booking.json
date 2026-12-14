@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "sessions": 1000,
+  "region": "global",
+  "site": "booking",
+  "mixture": "realistic-web",
+  "detail": "summary"
+}
