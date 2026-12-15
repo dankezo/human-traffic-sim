@@ -11,10 +11,10 @@
 
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { generatePlan, compactPlan } from './plan.js';
+import { generatePlan, writePlanJson, streamPlanSessions, streamPlanMeta } from './plan.js';
 import { createTwin } from './twin.js';
 import { runHttp, runBrowser } from './runner.js';
-import { scorePlan, compareToTraceEvents } from './scorer.js';
+import { scorePlan, createScoreAccumulator, compareToTraceEvents } from './scorer.js';
 import { computeTrust } from './trust.js';
 import { parseAggregateCsv, fitToAggregates, fetchCrUX } from './importers.js';
 import { SITE_ARCHETYPES } from './presets.js';
@@ -75,13 +75,48 @@ async function main() {
   const config = loadConfig(args);
 
   if (command === 'plan') {
-    const started = performance.now();
-    const plan = generatePlan(config);
-    const ms = Math.round(performance.now() - started);
-    console.error(`plan: ${plan.meta.sessions} sessions, mixture ${plan.meta.mixture}, generated in ${ms} ms`);
+    // Streaming writer (v0.7): sessions are generated and serialized chunk
+    // by chunk, so --sessions up to 1,000,000 runs with flat memory and
+    // never builds one giant JSON string. Output bytes are identical to
+    // the in-memory plan at any size where both run.
     // --compact: transport form (about 1.9 MB gzip at 10K vs 7.5 MB).
     // Combine with --gzip or a .gz --out for the wire. See plan.js.
-    writeOut(args, JSON.stringify(args.compact ? compactPlan(plan) : plan), 'plan');
+    const started = performance.now();
+    const chunkSize = args['chunk-size'] ? Number(args['chunk-size']) : undefined;
+    let sink = process.stdout;
+    let fileStream = null;
+    let gzipStream = null;
+    if (args.out) {
+      fs.mkdirSync(new URL('.', `file://${process.cwd()}/${args.out}`).pathname, { recursive: true });
+      fileStream = fs.createWriteStream(args.out);
+      sink = fileStream;
+      if (args.gzip || args.out.endsWith('.gz')) {
+        gzipStream = zlib.createGzip();
+        gzipStream.pipe(fileStream);
+        sink = gzipStream;
+      }
+    } else if (args.gzip) {
+      gzipStream = zlib.createGzip();
+      gzipStream.pipe(process.stdout);
+      sink = gzipStream;
+    }
+    const result = await writePlanJson(config, sink, { chunkSize, compact: Boolean(args.compact) });
+    if (gzipStream) {
+      gzipStream.end();
+      await new Promise((resolve, reject) => {
+        (fileStream || process.stdout).once('finish', resolve);
+        gzipStream.once('error', reject);
+        if (!fileStream) resolve();
+      });
+    } else if (fileStream) {
+      fileStream.end();
+      await new Promise((resolve, reject) => {
+        fileStream.once('finish', resolve);
+        fileStream.once('error', reject);
+      });
+    }
+    const ms = Math.round(performance.now() - started);
+    console.error(`plan: ${result.sessions} sessions, mixture ${result.meta.mixture}, streamed in ${ms} ms (${result.bytes} bytes raw${args.out ? `, written to ${args.out}` : ''})`);
     return;
   }
 
@@ -125,9 +160,22 @@ async function main() {
   }
 
   if (command === 'report') {
-    const plan = generatePlan(config);
     const run = args.run ? JSON.parse(fs.readFileSync(args.run, 'utf8')) : null;
-    const report = scorePlan(plan, run);
+    let report;
+    let plan = null;
+    if (args.traces || args.farm) {
+      // Trace comparison needs the session graph; in-memory path (100K cap).
+      plan = generatePlan(config);
+      report = scorePlan(plan, run);
+    } else {
+      // Streaming scorer (v0.7): generate + score chunk by chunk, flat
+      // memory to the 1,000,000 ceiling, identical report to scorePlan.
+      const chunkSize = args['chunk-size'] ? Number(args['chunk-size']) : undefined;
+      const meta = streamPlanMeta(config);
+      const acc = createScoreAccumulator({ run });
+      for (const chunk of streamPlanSessions(config, { chunkSize })) acc.addChunk(chunk);
+      report = acc.finish({ version: meta.version, seed: meta.seed, mixture: meta.mixture });
+    }
     if (args.traces || args.farm) {
       const events = fs.readFileSync(args.traces || args.farm, 'utf8')
         .split('\n').filter(Boolean).map((line) => JSON.parse(line));

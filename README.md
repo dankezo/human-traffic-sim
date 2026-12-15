@@ -1,6 +1,8 @@
 # human-traffic-sim
 
-![version](https://img.shields.io/badge/version-0.6.0-informational)
+<p align="center"><img src="assets/icon.svg" width="160" alt="human-traffic-sim icon: colored dots in orbit arcs, one dot per simulated session, color by actor class"></p>
+
+![version](https://img.shields.io/badge/version-0.7.0-informational)
 ![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![composite trust](https://img.shields.io/badge/composite%20trust-88.6%25-green)
@@ -24,6 +26,8 @@ a ground-truth label.
 The point is the tradeoff. A defense that wins by blocking everything
 fails the human and good-bot columns in the same report.
 
+<p align="center"><img src="assets/tradeoff.svg" width="720" alt="Measured tradeoff, defense-stress mixture: human false positives 0%, bad-bot recall 84.8%, remaining bad-bot yield 32.5%, good bots through 100%"></p>
+
 ## Quickstart (under 5 minutes)
 
 Requires Node 20+. Core is zero-dependency. Browser mode uses the
@@ -31,7 +35,7 @@ optional `playwright-core` dependency plus a Chromium build.
 
 ```bash
 node src/cli.js demo     # plan -> bundled twin run -> report -> trust score
-npm test                 # behavioural test suite (86 tests, 1 browser skip)
+npm test                 # behavioural test suite (94 tests, 1 browser skip)
 node src/cli.js trust    # composite trust score with per-layer table
 ```
 
@@ -42,9 +46,41 @@ node src/cli.js plan --sessions 10000 --seed 42 --site commerce --region global 
 node src/cli.js plan --config config/sites/content.json --out out/content-plan.json
 node src/cli.js run --mode browser --sessions 24 --seed 42 --site saas --region us --out out/run.json
 node src/cli.js report --sessions 10000 --seed 42 --mixture defense-stress --out out/report.json
+node src/cli.js plan --sessions 1000000 --seed 42 --gzip --out out/plan-1m.json.gz  # streaming, flat memory
+node src/cli.js report --sessions 1000000 --seed 42 --out out/report-1m.json        # streaming scorer
 node src/cli.js twin --port 4173
 npm run bench:10k
 ```
+
+## Scale: 10,000 by default, 1,000,000 streaming
+
+The validated ceiling is **1,000,000 sessions**. Plan generation, JSON
+writing (including `--gzip`) and scoring all stream chunk by chunk: session objects are never held whole, and
+the only per-session state kept is compact typed arrays (class codes +
+NAT assignment, about 15 bytes per session) plus scorer columns that
+grow slowly with N - peak heap at 1M was 1,160 MB on the bench VM,
+not flat, but far from the old in-memory plan that ran out of heap
+before 500K. Streamed
+output is byte-identical to the in-memory plan at any size where both
+run, because every session forks its RNG by index - chunk boundaries
+never change content. The in-memory API (`generatePlan`) keeps its
+100,000 cap and points at the streaming API above it:
+`streamPlanSessions()`, `writePlanJson()`, `createScoreAccumulator()`.
+
+Measured on a shared 1.5-core VM (slower than a typical laptop),
+defense-stress mixture, summary detail, generate + score + serialize +
+gzip in one pass (`npm run bench:stream`):
+
+| Sessions | Wall time | Raw JSON | Gzip | Peak heap |
+|---|---|---|---|---|
+| 100,000 | 47 s | 678 MB | 90 MB | 238 MB |
+| 1,000,000 | 452.5 s | 6,796 MB | 901 MB | 1,160 MB |
+
+Honest limits: bigger N mostly tightens confidence intervals and
+populates rare classes (form abuse is 1% of defense-stress: 100 samples
+at 10K, 10,000 at 1M). It does not make the simulation more human -
+composite trust is unchanged by scale, and herd correlation means
+effective sample size is smaller than the session count.
 
 Site archetypes: `content` (news/media), `commerce`, `saas`
 (dashboard), `search`, `community` (forum), `booking` (travel). Each

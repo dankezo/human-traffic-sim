@@ -287,48 +287,231 @@ export function mutationCheck(plan) {
   return results;
 }
 
-export function scorePlan(plan, run = null) {
-  const features = plan.sessions.map(sessionFeatures);
+// Streaming scorer (v0.7): accumulate one session at a time, finish into
+// exactly the report scorePlan() returns. scorePlan itself is implemented
+// on top of this accumulator, so the in-memory and streamed reports cannot
+// drift apart. Retained state is numeric columns and aggregates only -
+// no session objects - so scoring a 1,000,000-session stream stays flat.
+// Float sums accumulate in session order, matching the array reductions
+// they replace, so rounded report values are identical.
+export function createScoreAccumulator({ run = null } = {}) {
   const runByIndex = new Map((run?.results || []).map((r) => [r.index, r]));
-  const humans = features.filter((f) => f.actorKind === 'human');
-  const dwells = plan.sessions
-    .filter((s) => s.actorClass === 'human')
-    .flatMap((s) => s.session.pages.map((p) => p.dwellSec));
-  const mouseClicks = plan.sessions
-    .filter((s) => s.actorClass === 'human')
-    .flatMap((s) => s.session.pages.flatMap((p) => p.clicks || []))
-    .filter((c) => c.input === 'mouse');
-  // Pointing time carries the Fitts law; total MT adds homing/search
-  // noise that real segments also show (v0.3 calibration).
-  const fitts = mouseClicks.length >= 30
-    ? linregress(
-      mouseClicks.map((c) => Math.log2((c.distancePx || 300) / c.targetWidthPx + 1)),
-      mouseClicks.map((c) => c.pointingMs ?? c.mtMs),
-    )
-    : null;
-  return {
-    kind: 'report',
-    version: plan.meta.version,
-    seed: plan.meta.seed,
-    mixture: plan.meta.mixture,
-    sessions: plan.sessions.length,
-    perClass: perClassReport(features, runByIndex),
-    tradeoff: tradeoffCurve(features),
-    humanDistribution: {
-      pagesPerSession: summarize(humans.map((f) => f.pages)),
-      dwellSec: summarize(dwells),
-      recordsViewed: summarize(humans.map((f) => f.records)),
-      fitts: fitts ? { slopeMsPerBit: round4(fitts.b), interceptMs: round4(fitts.a), r2: round4(fitts.r2), clicks: fitts.n } : null,
-    },
-    realismFlags: realismFlags(plan.sessions),
-    negativeControls: scoreNegativeControls(),
-    assumptions: [
-      'Tradeoff contained-yield model: a flagged bad-bot session yields 25% of its records before containment.',
-      'Reference defense score is a transparent yardstick from trace features, not a model of any real vendor.',
-      'Deep fingerprint surfaces are host truth and are not scored; fleet sameness there is a disclosed limit.',
-      'Sim passing is a cheap filter before real shadow traffic, not proof of 0% real-user impact.',
-    ],
+  const classCols = new Map();
+  const kindScores = { human: [], good_bot: [], bad_bot: [], agent: [] };
+  const badRecords = [];
+  const humanPages = [];
+  const humanRecords = [];
+  const humanDwells = [];
+  const allDwells = [];
+  const fittsHuman = { x: [], y: [] };
+  const fittsAll = { x: [], y: [] };
+  const clickAgg = {
+    human: { total: 0, teleport: 0, mouse: 0, exactCentre: 0, tPeakSum: 0, tPeakCount: 0 },
+    all: { total: 0, teleport: 0, mouse: 0, exactCentre: 0, tPeakSum: 0, tPeakCount: 0 },
   };
+  let typingKeystrokes = 0;
+  let typingBackspaces = 0;
+  let countAll = 0;
+  let countHuman = 0;
+  let nightAll = 0;
+  let nightHuman = 0;
+  const ipSetAll = new Set();
+  const ipSetHuman = new Set();
+  const ipKey = (f) => {
+    const m = /^ip-(\d+)$/.exec(f.publicIpId);
+    return m ? Number(m[1]) : f.publicIpId;
+  };
+
+  function add(actor) {
+    const f = sessionFeatures(actor);
+    const score = defenseScore(f);
+    countAll++;
+    const isHuman = f.actorKind === 'human';
+    if (isHuman) countHuman++;
+    let col = classCols.get(f.actorClass);
+    if (!col) {
+      col = {
+        kind: f.actorKind, pages: [], records: [], duration: [], scores: [],
+        respTotal: 0, respBlock: 0, respChallenge: 0, respError: 0,
+      };
+      classCols.set(f.actorClass, col);
+    }
+    col.pages.push(f.pages);
+    col.records.push(f.records);
+    col.duration.push(f.durationSec);
+    col.scores.push(score);
+    if (kindScores[f.actorKind]) kindScores[f.actorKind].push(score);
+    if (f.actorKind === 'bad_bot') badRecords.push(f.records);
+    if (isHuman) {
+      humanPages.push(f.pages);
+      humanRecords.push(f.records);
+    }
+    const runRow = runByIndex.get(f.index);
+    if (runRow) {
+      for (const r of runRow.responses) {
+        col.respTotal++;
+        if (r.defense === 'block' || r.status === 429) col.respBlock++;
+        if (r.defense === 'challenge') col.respChallenge++;
+        if (r.error) col.respError++;
+      }
+    }
+    const night = f.startHour >= 2 && f.startHour <= 5;
+    if (night) nightAll++;
+    if (night && isHuman) nightHuman++;
+    ipSetAll.add(ipKey(f));
+    if (isHuman) ipSetHuman.add(ipKey(f));
+
+    for (const page of actor.session.pages) {
+      allDwells.push(page.dwellSec);
+      if (isHuman) humanDwells.push(page.dwellSec);
+      if (page.typing) {
+        typingKeystrokes += page.typing.keystrokes;
+        typingBackspaces += page.typing.backspaces;
+      }
+      for (const c of page.clicks || []) {
+        for (const agg of isHuman ? [clickAgg.all, clickAgg.human] : [clickAgg.all]) {
+          agg.total++;
+          if (c.input === 'teleport') agg.teleport++;
+          if (c.input === 'mouse') {
+            agg.mouse++;
+            if (c.landingOffsetPx === 0) agg.exactCentre++;
+            if (c.tPeakRatio !== null) {
+              agg.tPeakSum += c.tPeakRatio;
+              agg.tPeakCount++;
+            }
+          }
+        }
+        if (c.input === 'mouse') {
+          const x = Math.log2((c.distancePx || 300) / c.targetWidthPx + 1);
+          const y = c.pointingMs ?? c.mtMs;
+          fittsAll.x.push(x);
+          fittsAll.y.push(y);
+          if (isHuman) {
+            fittsHuman.x.push(x);
+            fittsHuman.y.push(y);
+          }
+        }
+      }
+    }
+  }
+
+  function realism() {
+    const humanCohort = countHuman >= 20;
+    const cohortCount = humanCohort ? countHuman : countAll;
+    const clicks = humanCohort ? clickAgg.human : clickAgg.all;
+    const fitts = humanCohort ? fittsHuman : fittsAll;
+    const flags = [];
+    const teleportShare = clicks.total ? clicks.teleport / clicks.total : 0;
+    if (humanCohort && teleportShare > 0.02) {
+      flags.push({ check: 'teleport-clicks-in-human-cohort', evidence: round4(teleportShare) });
+    }
+    const dwellCv = mean(allDwells) ? sd(allDwells) / mean(allDwells) : 0;
+    if (dwellCv < 0.35) flags.push({ check: 'constant-dwell', evidence: round4(dwellCv) });
+    const nightShare = cohortCount ? (humanCohort ? nightHuman : nightAll) / cohortCount : 0;
+    if (cohortCount >= 200 && nightShare > 0.11) {
+      flags.push({ check: 'uniform-start-times', evidence: round4(nightShare) });
+    }
+    const exactCentre = clicks.total ? clicks.exactCentre / Math.max(1, clicks.mouse) : 0;
+    if (clicks.mouse >= 30 && exactCentre > 0.25) {
+      flags.push({ check: 'exact-centre-clicks', evidence: round4(exactCentre) });
+    }
+    if (typingKeystrokes > 800 && typingBackspaces / typingKeystrokes < 0.008) {
+      flags.push({ check: 'zero-backspace-typing', evidence: round4(typingBackspaces / typingKeystrokes) });
+    }
+    if (cohortCount >= 100) {
+      const uniqueIps = (humanCohort ? ipSetHuman : ipSetAll).size;
+      if (uniqueIps / cohortCount > 0.985) {
+        flags.push({ check: 'one-ip-per-session', evidence: round4(uniqueIps / cohortCount) });
+      }
+    }
+    if (clicks.mouse >= 100) {
+      const reg = linregress(fitts.x, fitts.y);
+      if (reg.r2 < 0.25) flags.push({ check: 'fitts-law-absent', evidence: round4(reg.r2) });
+      const tPeakMean = clicks.tPeakCount ? clicks.tPeakSum / clicks.tPeakCount : NaN;
+      if (tPeakMean > 0.47) flags.push({ check: 'symmetric-velocity-peak', evidence: round4(tPeakMean) });
+    }
+    return flags;
+  }
+
+  function finish(meta = {}) {
+    const perClass = {};
+    for (const [cls, col] of classCols) {
+      perClass[cls] = {
+        sessions: col.pages.length,
+        kind: col.kind,
+        pagesP50: summarize(col.pages).p50,
+        recordsP50: summarize(col.records).p50,
+        recordsMean: round4(mean(col.records)),
+        durationP50Sec: summarize(col.duration).p50,
+        defenseScoreMean: round4(mean(col.scores)),
+        flaggedAt50: round4(col.scores.filter((s) => s >= 50).length / col.scores.length),
+        ...(col.respTotal ? {
+          targetResponses: col.respTotal,
+          targetBlockRate: round4(col.respBlock / col.respTotal),
+          targetChallengeRate: round4(col.respChallenge / col.respTotal),
+          targetErrorRate: round4(col.respError / col.respTotal),
+        } : {}),
+      };
+    }
+    const humans = kindScores.human;
+    const good = kindScores.good_bot;
+    const bad = kindScores.bad_bot;
+    const totalBadYield = badRecords.reduce((a, r) => a + r, 0);
+    const tradeoff = [20, 30, 40, 50, 60, 70, 80].map((threshold) => {
+      let containedYield = 0;
+      for (let i = 0; i < bad.length; i++) {
+        // Model assumption, stated in the report: a flagged session is
+        // contained after yielding a quarter of its records.
+        containedYield += bad[i] >= threshold ? badRecords[i] * 0.25 : badRecords[i];
+      }
+      return {
+        threshold,
+        humanFalsePositiveRate: round4(humans.length ? humans.filter((s) => s >= threshold).length / humans.length : 0),
+        goodBotPassRate: round4(good.length ? good.filter((s) => s < threshold).length / good.length : 1),
+        badBotRecall: round4(bad.length ? bad.filter((s) => s >= threshold).length / bad.length : 0),
+        badBotYieldRemainingShare: round4(totalBadYield ? containedYield / totalBadYield : 0),
+      };
+    });
+    const fitts = fittsHuman.x.length >= 30
+      ? linregress(fittsHuman.x, fittsHuman.y)
+      : null;
+    return {
+      kind: 'report',
+      version: meta.version,
+      seed: meta.seed,
+      mixture: meta.mixture,
+      sessions: countAll,
+      perClass,
+      tradeoff,
+      humanDistribution: {
+        pagesPerSession: summarize(humanPages),
+        dwellSec: summarize(humanDwells),
+        recordsViewed: summarize(humanRecords),
+        fitts: fitts ? { slopeMsPerBit: round4(fitts.b), interceptMs: round4(fitts.a), r2: round4(fitts.r2), clicks: fitts.n } : null,
+      },
+      realismFlags: realism(),
+      negativeControls: scoreNegativeControls(),
+      assumptions: [
+        'Tradeoff contained-yield model: a flagged bad-bot session yields 25% of its records before containment.',
+        'Reference defense score is a transparent yardstick from trace features, not a model of any real vendor.',
+        'Deep fingerprint surfaces are host truth and are not scored; fleet sameness there is a disclosed limit.',
+        'Sim passing is a cheap filter before real shadow traffic, not proof of 0% real-user impact.',
+      ],
+    };
+  }
+
+  return {
+    add,
+    addChunk(sessions) { for (const s of sessions) add(s); },
+    finish,
+    get sessions() { return countAll; },
+  };
+}
+
+export function scorePlan(plan, run = null) {
+  const acc = createScoreAccumulator({ run });
+  for (const session of plan.sessions) acc.add(session);
+  return acc.finish({ version: plan.meta.version, seed: plan.meta.seed, mixture: plan.meta.mixture });
 }
 
 // Comparison against an operator-supplied trace export (JSONL events with

@@ -2,6 +2,30 @@
 
 All notable changes. Versions are local until first public release.
 
+## 0.7.0 - 2026-12-15
+
+- Streaming scale: validated ceiling raised from 10,000 (positioning) /
+  100,000 (code) to **1,000,000 sessions**. Plan generation, JSON/gzip
+  writing and scoring stream chunk by chunk; compact
+  typed-array population state (class codes + NAT assignment) replaces
+  the per-actor object graph on the streaming path.
+- Byte-identical guarantee: streamed output equals the in-memory plan
+  byte for byte at any size where both run, and 10,000-session output
+  is unchanged from v0.6.0 except the version string (hash-verified).
+  The in-memory API keeps its 100,000 cap with a pointer to streaming.
+- New API: `streamPlanSessions()`, `writePlanJson()`,
+  `preparePopulation()`, `createScoreAccumulator()`, `MAX_SESSIONS`.
+  CLI `plan` and `report` stream by default (`--chunk-size` to tune).
+- Brand icon: orbit-arcs dot mark (one dot per session, color by actor
+  class) in `assets/`, README logo, showcase favicon + og:image,
+  1280x640 social preview.
+- Measured 1M end-to-end (generate + score + serialize + gzip) on a
+  shared 1.5-core VM: 452.5 s, raw JSON 6,796 MB, gzip 901 MB, peak
+  heap 1,160 MB (scorer columns grow slowly with N, not flat),
+  recall@50 0.8457, human FP 0.
+- Tests: 93 pass, 1 skip (8 new streaming tests, incl. network
+  assignment equivalence against the pre-v0.7 algorithm).
+
 ## 0.6.0 - 2026-12-14
 
 - Composite trust 88.58% (seed 42), five-seed mean 87.92%.
